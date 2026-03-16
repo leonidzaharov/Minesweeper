@@ -1,0 +1,2349 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Сапёр на JavaScript — Образовательный курс | Кванториум</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Outfit:wght@300;400;500;600;700&family=Fira+Code:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ====== ПЕРЕМЕННЫЕ ====== */
+:root {
+  --bg:        #0c0c14;
+  --bg2:       #12121f;
+  --bg3:       #1a1a2e;
+  --bg4:       #1e1e35;
+  --border:    #2a2a4a;
+  --text:      #d4d4e8;
+  --text-muted:#8888aa;
+  --accent:    #7c6af7;
+  --blue:      #4f8ef7;
+  --purple:    #9b59b6;
+  --green:     #27c27a;
+  --orange:    #e67e22;
+  --red:       #e74c3c;
+  --teal:      #1abc9c;
+  --yellow:    #f1c40f;
+  --kw:        #ff7b9c;
+  --fn:        #c792ea;
+  --str:       #89ddff;
+  --num:       #82aaff;
+  --cm:        #546e7a;
+  --font-head: 'Space Mono', monospace;
+  --font-body: 'Outfit', sans-serif;
+  --font-code: 'Fira Code', monospace;
+}
+
+/* ====== СБРОС ====== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 16px; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  line-height: 1.7;
+  min-height: 100vh;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+h1,h2,h3,h4 { font-family: var(--font-head); line-height: 1.3; }
+
+/* ====== НАВИГАЦИЯ ====== */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(12,12,20,0.95);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 1.5rem;
+}
+.nav-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 0.6rem 0;
+}
+.nav-inner::-webkit-scrollbar { display: none; }
+.nav-logo {
+  font-family: var(--font-head);
+  font-size: 0.85rem;
+  color: var(--accent);
+  white-space: nowrap;
+  margin-right: 0.75rem;
+  flex-shrink: 0;
+}
+.nav a {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  padding: 0.3rem 0.55rem;
+  border-radius: 4px;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+.nav a:hover { color: var(--text); background: var(--bg3); text-decoration: none; }
+
+/* ====== ОБЁРТКА ====== */
+.wrapper {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+}
+
+/* ====== HERO ====== */
+.hero {
+  padding: 4rem 0 3rem;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 3rem;
+}
+.hero-label {
+  font-family: var(--font-code);
+  font-size: 0.75rem;
+  color: var(--accent);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+.hero h1 {
+  font-size: clamp(1.8rem, 5vw, 3.2rem);
+  background: linear-gradient(135deg, var(--accent) 0%, var(--blue) 50%, var(--teal) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 1rem;
+}
+.hero-subtitle {
+  font-size: 1.15rem;
+  color: var(--text-muted);
+  max-width: 680px;
+  margin-bottom: 2rem;
+}
+.hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font-code);
+  font-size: 0.75rem;
+  padding: 0.3rem 0.8rem;
+  border-radius: 100px;
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  background: var(--bg2);
+}
+.badge.accent { border-color: var(--accent); color: var(--accent); }
+.badge.green  { border-color: var(--green);  color: var(--green);  }
+.badge.blue   { border-color: var(--blue);   color: var(--blue);   }
+
+/* ====== СЕКЦИИ ====== */
+.section { margin-bottom: 3.5rem; }
+.section-title {
+  font-size: 1.5rem;
+  color: var(--accent);
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+/* ====== БЛОКИ (цветные карточки) ====== */
+.block {
+  border-radius: 8px;
+  padding: 1.1rem 1.4rem;
+  margin: 1.25rem 0;
+  border-left: 3px solid;
+}
+.block-title {
+  font-family: var(--font-head);
+  font-size: 0.82rem;
+  letter-spacing: 0.08em;
+  margin-bottom: 0.55rem;
+  text-transform: uppercase;
+}
+.block p, .block li { font-size: 0.95rem; }
+.block ul, .block ol { padding-left: 1.4rem; }
+.block li { margin-bottom: 0.3rem; }
+
+.block-goal    { background: rgba(79,142,247,0.08);  border-color: var(--blue);   }
+.block-goal .block-title    { color: var(--blue);   }
+
+.block-teaches { background: rgba(155,89,182,0.1);  border-color: var(--purple); }
+.block-teaches .block-title { color: var(--purple); }
+
+.block-task    { background: rgba(39,194,122,0.08); border-color: var(--green);  }
+.block-task .block-title    { color: var(--green);  }
+
+.block-exp     { background: rgba(230,126,34,0.1);  border-color: var(--orange); }
+.block-exp .block-title     { color: var(--orange); }
+
+.block-error   { background: rgba(231,76,60,0.08);  border-color: var(--red);    }
+.block-error .block-title   { color: var(--red);    }
+
+.block-answer  { background: rgba(26,188,156,0.08); border-color: var(--teal);   }
+.block-answer .block-title  { color: var(--teal);   }
+
+/* ====== КОД ====== */
+pre {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1.2rem 1.4rem;
+  overflow-x: auto;
+  margin: 1rem 0;
+  font-family: var(--font-code);
+  font-size: 0.85rem;
+  line-height: 1.7;
+}
+code {
+  font-family: var(--font-code);
+  font-size: 0.85em;
+  background: var(--bg3);
+  padding: 0.15em 0.45em;
+  border-radius: 4px;
+  color: var(--str);
+}
+pre code {
+  background: none;
+  padding: 0;
+  font-size: inherit;
+  color: var(--text);
+}
+.kw  { color: var(--kw);  font-weight: 500; }
+.fn  { color: var(--fn);  }
+.str { color: var(--str); }
+.num { color: var(--num); }
+.cm  { color: var(--cm);  font-style: italic; }
+.op  { color: var(--yellow); }
+
+/* ====== АККОРДЕОН (уроки) ====== */
+.lesson {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 1rem;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+.lesson:hover { border-color: var(--accent); }
+.lesson-header {
+  padding: 1.1rem 1.5rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: var(--bg2);
+  user-select: none;
+  transition: background 0.2s;
+}
+.lesson-header:hover { background: var(--bg3); }
+.lesson-num {
+  font-family: var(--font-code);
+  font-size: 0.75rem;
+  color: var(--accent);
+  background: rgba(124,106,247,0.15);
+  padding: 0.25rem 0.6rem;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+.lesson-title-wrap { flex: 1; }
+.lesson-title {
+  font-family: var(--font-head);
+  font-size: 1rem;
+  color: var(--text);
+}
+.lesson-subtitle {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  margin-top: 0.2rem;
+}
+.lesson-arrow {
+  font-size: 1rem;
+  color: var(--text-muted);
+  transition: transform 0.25s;
+  flex-shrink: 0;
+}
+.lesson.open .lesson-arrow { transform: rotate(180deg); }
+.lesson-body {
+  display: none;
+  padding: 1.5rem;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+}
+.lesson.open .lesson-body { display: block; }
+
+/* ====== СПРАВОЧНИК (карточки) ====== */
+.ref-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1rem;
+}
+.ref-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1.1rem 1.3rem;
+}
+.ref-card h4 {
+  font-family: var(--font-head);
+  font-size: 0.8rem;
+  color: var(--accent);
+  margin-bottom: 0.75rem;
+  letter-spacing: 0.06em;
+}
+.ref-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  margin-bottom: 0.7rem;
+  padding-bottom: 0.7rem;
+  border-bottom: 1px solid var(--border);
+}
+.ref-item:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+.ref-name {
+  font-family: var(--font-code);
+  font-size: 0.8rem;
+  color: var(--fn);
+}
+.ref-desc {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+/* ====== ТАБЛИЦЫ ====== */
+.table-wrap { overflow-x: auto; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+th {
+  background: var(--bg3);
+  color: var(--accent);
+  font-family: var(--font-head);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  text-align: left;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--border);
+}
+td {
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--border);
+  vertical-align: top;
+}
+tr:nth-child(even) td { background: var(--bg2); }
+tr:hover td { background: var(--bg3); }
+
+/* ====== ЧЕК-ЛИСТ ====== */
+.checklist {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 0.75rem;
+}
+.check-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.9rem 1.1rem;
+}
+.check-num {
+  font-family: var(--font-code);
+  font-size: 0.8rem;
+  color: var(--accent);
+  background: rgba(124,106,247,0.15);
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.check-text { font-size: 0.9rem; color: var(--text); }
+.check-sub  { font-size: 0.8rem; color: var(--text-muted); margin-top: 0.2rem; }
+
+/* ====== ЗАЩИТА ====== */
+.defense-list { display: flex; flex-direction: column; gap: 1rem; }
+.defense-q {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1.1rem 1.4rem;
+}
+.defense-q strong {
+  display: block;
+  color: var(--yellow);
+  font-family: var(--font-head);
+  font-size: 0.85rem;
+  margin-bottom: 0.4rem;
+}
+.defense-q p { font-size: 0.9rem; color: var(--text); }
+
+/* ====== ФАЙЛОВАЯ СТРУКТУРА ====== */
+.file-tree {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1.2rem 1.5rem;
+  font-family: var(--font-code);
+  font-size: 0.85rem;
+}
+.file-tree .dir  { color: var(--accent); }
+.file-tree .file { color: var(--text); }
+.file-tree .desc { color: var(--text-muted); font-family: var(--font-body); font-size: 0.82rem; }
+
+/* ====== СЕТКА УРОКОВ ====== */
+.lessons-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+.lesson-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.9rem 1rem;
+  transition: border-color 0.2s, transform 0.2s;
+  cursor: pointer;
+}
+.lesson-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.lesson-card-num { font-family: var(--font-code); font-size: 0.72rem; color: var(--accent); }
+.lesson-card-title { font-size: 0.88rem; color: var(--text); margin-top: 0.3rem; }
+
+/* ====== ТЕОРИЯ-БЛОК ====== */
+.theory-block {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 1.2rem 1.4rem;
+  margin: 1rem 0;
+}
+.theory-block h4 {
+  font-family: var(--font-head);
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 0.75rem;
+  letter-spacing: 0.06em;
+}
+
+/* ====== АНАЛОГИЯ ====== */
+.analogy {
+  background: rgba(241,196,15,0.07);
+  border: 1px solid rgba(241,196,15,0.25);
+  border-radius: 8px;
+  padding: 1rem 1.3rem;
+  margin: 1rem 0;
+  font-size: 0.92rem;
+}
+.analogy::before {
+  content: "💡 Аналогия: ";
+  color: var(--yellow);
+  font-family: var(--font-head);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+/* ====== ПРИМЕР-КОД ЗАГОЛОВОК ====== */
+.code-label {
+  font-family: var(--font-code);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 0.25rem;
+}
+
+/* ====== РАЗДЕЛИТЕЛЬ ====== */
+hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 2rem 0;
+}
+
+/* ====== АДАПТИВ ====== */
+@media (max-width: 700px) {
+  .wrapper { padding: 1.5rem 1rem 3rem; }
+  .hero     { padding: 2.5rem 0 2rem; }
+  .ref-grid { grid-template-columns: 1fr; }
+  .checklist{ grid-template-columns: 1fr; }
+  .lessons-grid { grid-template-columns: 1fr 1fr; }
+  table     { font-size: 0.8rem; }
+}
+
+/* ====== ПЕЧАТЬ ====== */
+@media print {
+  .nav { display: none !important; }
+  .lesson-body { display: block !important; }
+  .lesson-arrow { display: none; }
+  body { background: white; color: black; }
+  pre, .ref-card, .block, .defense-q, .check-item, .theory-block {
+    border: 1px solid #ccc !important;
+    background: #f9f9f9 !important;
+    color: black !important;
+  }
+  .kw,.fn,.str,.num,.cm { color: black !important; }
+}
+
+/* ====== ПРОКРУТКА ====== */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg2); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+</style>
+</head>
+<body>
+
+<!-- ====== НАВИГАЦИЯ ====== -->
+<nav class="nav">
+  <div class="nav-inner">
+    <span class="nav-logo">💣 Сапёр.JS</span>
+    <a href="#intro">Введение</a>
+    <a href="#files">Файлы</a>
+    <a href="#ref">Справочник</a>
+    <a href="#lesson-1">Урок 1</a>
+    <a href="#lesson-2">Урок 2</a>
+    <a href="#lesson-3">Урок 3</a>
+    <a href="#lesson-4">Урок 4</a>
+    <a href="#lesson-5">Урок 5</a>
+    <a href="#lesson-6">Урок 6</a>
+    <a href="#lesson-7">Урок 7</a>
+    <a href="#lesson-8">Урок 8</a>
+    <a href="#lesson-9">Урок 9</a>
+    <a href="#lesson-10">Урок 10</a>
+    <a href="#checklist">Чек-лист</a>
+    <a href="#errors">Ошибки</a>
+    <a href="#defense">Защита</a>
+  </div>
+</nav>
+
+<div class="wrapper">
+
+<!-- ====== HERO ====== -->
+<header class="hero">
+  <div class="hero-label">// Кванториум — проект для начинающих</div>
+  <h1>Сапёр на JavaScript</h1>
+  <p class="hero-subtitle">
+    Образовательный курс: 10 уроков от HTML-каркаса до рекурсивного алгоритма Flood Fill.
+    Ты не читаешь готовый код — ты пишешь игру сам, урок за уроком.
+  </p>
+  <div class="hero-meta">
+    <span class="badge accent">10 уроков</span>
+    <span class="badge blue">Vanilla JS</span>
+    <span class="badge green">Без фреймворков</span>
+    <span class="badge">Возраст: 13–16 лет</span>
+    <span class="badge">Уровень: начинающий+</span>
+    <span class="badge">3 файла: HTML + CSS + JS</span>
+  </div>
+</header>
+
+<!-- ====== ВВЕДЕНИЕ ====== -->
+<section class="section" id="intro">
+  <h2 class="section-title">🎮 Зачем именно Сапёр?</h2>
+
+  <p style="margin-bottom:1.25rem; font-size:0.95rem;">
+    Сапёр — идеальный проект для первого «настоящего» кода. Он маленький, понятный,
+    но внутри прячет почти все ключевые концепции программирования. Вот как элементы игры
+    соотносятся с реальными навыками:
+  </p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Элемент игры</th>
+          <th>Концепция JavaScript</th>
+          <th>Где это в реальном мире</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Поле 10×10</td>
+          <td>Двумерный массив</td>
+          <td>Excel-таблицы, карты, пиксели изображения, игровые карты</td>
+        </tr>
+        <tr>
+          <td>Клетка (мина/число/пустая)</td>
+          <td>Объект с несколькими свойствами</td>
+          <td>Запись в базе данных, товар в интернет-магазине, пользователь</td>
+        </tr>
+        <tr>
+          <td>Отрисовка поля</td>
+          <td>DOM-манипуляции, цикл</td>
+          <td>Любой сайт: каталог, таблица, лента соцсети</td>
+        </tr>
+        <tr>
+          <td>Расстановка мин</td>
+          <td>Math.random(), цикл while</td>
+          <td>Генератор паролей, перемешивание плейлиста, рандомные события в игре</td>
+        </tr>
+        <tr>
+          <td>Цифры на клетках</td>
+          <td>Обход соседей в сетке</td>
+          <td>Фильтр размытия в Photoshop, поиск пути, анализ изображений</td>
+        </tr>
+        <tr>
+          <td>Клик по клетке</td>
+          <td>Обработка событий (addEventListener)</td>
+          <td>Кнопки, формы, drag-and-drop, горячие клавиши</td>
+        </tr>
+        <tr>
+          <td>Открытие пустой области</td>
+          <td>Рекурсия (Flood Fill)</td>
+          <td>Файловые системы, HTML-парсер, алгоритм заливки в Paint</td>
+        </tr>
+        <tr>
+          <td>Флажок (правый клик)</td>
+          <td>contextmenu, preventDefault</td>
+          <td>Кастомные меню, drag-and-drop, захват горячих клавиш</td>
+        </tr>
+        <tr>
+          <td>Таймер</td>
+          <td>setInterval / clearInterval</td>
+          <td>Анимации, автосохранение, уведомления, слайдшоу</td>
+        </tr>
+        <tr>
+          <td>Состояние игры (победа/поражение)</td>
+          <td>Управление состоянием</td>
+          <td>Любое приложение: жизненный цикл, статусы, переходы между экранами</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="block block-goal" style="margin-top:2rem;">
+    <div class="block-title">🎯 Принципы этого курса</div>
+    <ul>
+      <li><strong>Теория → Пример → Задание.</strong> Ты видишь учебный пример концепции, потом пишешь свой код для игры.</li>
+      <li><strong>Готовый код НЕ даётся.</strong> Никакого «скопируй это» — только «пойми и напиши сам».</li>
+      <li><strong>Эксперименты.</strong> Сломай код, посмотри что случится, почини — это и есть программирование.</li>
+      <li><strong>Зачем это нужно.</strong> Каждая концепция объяснена через игру и реальные применения.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ====== ОБЗОР УРОКОВ ====== -->
+<section class="section">
+  <h2 class="section-title">📚 10 уроков — кликни чтобы перейти</h2>
+  <div class="lessons-grid">
+    <a href="#lesson-1" class="lesson-card" style="text-decoration:none;">
+      <div class="lesson-card-num">УРОК 01</div>
+      <div class="lesson-card-title">HTML + CSS — Каркас страницы</div>
+    </a>
+    <a href="#lesson-2" class="lesson-card" style="text-decoration:none;">
+      <div class="lesson-card-num">УРОК 02</div>
+      <div class="lesson-card-title">Переменные — Настройки игры</div>
+    </a>
+    <a href="#lesson-3" class="lesson-card" style="text-decoration:none;">
+      <div class="lesson-card-num">УРОК 03</div>
+      <div class="lesson-card-title">Двумерный массив — Поле в памяти</div>
+    </a>
+    <a href="#lesson-4" class="lesson-card" style="text-decoration:none;">
+      <div class="lesson-card-num">УРОК 04</div>
+      <div class="lesson-card-title">DOM — Рисуем поле в браузере</div>
+    </a>
+    <a href="#lesson-5" class="lesson-card" style="text-decoration:none;">
+      <div class="lesson-card-num">УРОК 05</div>
+      <div class="lesson-card-title">Math.random() — Расстановка мин</div>
+    </a>
+    <a href="#lesson-6" class="lesson-card" style="text-decoration:none;">
+      <div class="lesson-card-num">УРОК 06</div>
+      <div class="lesson-card-title">Соседи — Подсчёт мин вокруг</div>
+    </a>
+    <a href="#lesson-7" class="lesson-card" style="text-decoration:none;">
+      <div class="lesson-card-num">УРОК 07</div>
+      <div class="lesson-card-title">Клики — Открытие клетки</div>
+    </a>
+    <a href="#lesson-8" class="lesson-card" style="text-decoration:none;">
+      <div class="lesson-card-num">УРОК 08</div>
+      <div class="lesson-card-title">Рекурсия — Flood Fill</div>
+    </a>
+    <a href="#lesson-9" class="lesson-card" style="text-decoration:none;">
+      <div class="lesson-card-num">УРОК 09</div>
+      <div class="lesson-card-title">Правый клик — Флажки</div>
+    </a>
+    <a href="#lesson-10" class="lesson-card" style="text-decoration:none;">
+      <div class="lesson-card-num">УРОК 10</div>
+      <div class="lesson-card-title">Победа, поражение, таймер</div>
+    </a>
+  </div>
+</section>
+
+<!-- ====== СТРУКТУРА ФАЙЛОВ ====== -->
+<section class="section" id="files">
+  <h2 class="section-title">📁 Структура проекта</h2>
+  <p style="margin-bottom:1rem; font-size:0.93rem; color: var(--text-muted);">
+    Три файла — всё, что нужно. Ни npm, ни webpack, ни фреймворков.
+    Открываешь <code>index.html</code> в браузере — игра работает.
+  </p>
+  <div class="file-tree">
+    <div style="margin-bottom:0.5rem;"><span class="dir">minesweeper/</span></div>
+    <div style="padding-left:1.5rem; margin-bottom:0.35rem;">
+      <span class="file">├── index.html</span>
+      &nbsp;&nbsp;<span class="desc">— структура страницы: заголовок, контейнер поля, кнопка</span>
+    </div>
+    <div style="padding-left:1.5rem; margin-bottom:0.35rem;">
+      <span class="file">├── style.css</span>
+      &nbsp;&nbsp;<span class="desc">— внешний вид: тёмная тема, сетка, стили клеток, анимации</span>
+    </div>
+    <div style="padding-left:1.5rem;">
+      <span class="file">└── script.js</span>
+      &nbsp;&nbsp;<span class="desc">— логика игры: массив, мины, клики, рекурсия, таймер</span>
+    </div>
+  </div>
+  <div class="block block-teaches" style="margin-top:1.25rem;">
+    <div class="block-title">💡 Чему учит структура проекта</div>
+    <p>Разделение кода на три файла — это принцип <strong>разделения ответственности (Separation of Concerns)</strong>.
+    HTML = структура, CSS = внешний вид, JS = поведение. Этот принцип работает в любом проекте —
+    от небольшого сайта до огромного приложения.</p>
+  </div>
+</section>
+
+<!-- ====== СПРАВОЧНИК ====== -->
+<section class="section" id="ref">
+  <h2 class="section-title">📖 Справочник — все команды которые понадобятся</h2>
+  <p style="margin-bottom:1.5rem; font-size:0.93rem; color:var(--text-muted);">
+    Сохрани эту страницу в закладки. Когда забудешь синтаксис — возвращайся сюда.
+    Все конструкции объяснены с мини-примерами.
+  </p>
+
+  <div class="ref-grid">
+
+    <!-- JS ОСНОВЫ -->
+    <div class="ref-card">
+      <h4>JS / Переменные и типы</h4>
+      <div class="ref-item">
+        <span class="ref-name">let имя = значение;</span>
+        <span class="ref-desc">Переменная, которую можно изменить позже</span>
+      </div>
+      <div class="ref-item">
+        <span class="ref-name">const имя = значение;</span>
+        <span class="ref-desc">Константа — нельзя переназначить</span>
+      </div>
+      <div class="ref-item">
+        <span class="ref-name">Number("5") → 5</span>
+        <span class="ref-desc">Строку → число (нужно при dataset.row)</span>
+      </div>
+      <div class="ref-item">
+        <span class="ref-name">=== и !==</span>
+        <span class="ref-desc">Строгое сравнение (и тип, и значение)</span>
+      </div>
+      <div class="ref-item">
+        <span class="ref-name">console.log(x)</span>
+        <span class="ref-desc">Вывести значение в консоль браузера</span>
+      </div>
+    </div>
+
+    <div class="ref-card">
+      <h4>JS / Условия и циклы</h4>
+      <div class="ref-item">
+        <span class="ref-name">if (условие) { ... } else { ... }</span>
+        <span class="ref-desc">Ветвление: если условие истинно — выполни блок</span>
+      </div>
+      <div class="ref-item">
+        <span class="ref-name">for (let i = 0; i &lt; n; i++) { ... }</span>
+        <span class="ref-desc">Цикл с счётчиком: от 0 до n-1</span>
+      </div>
+      <div class="ref-item">
+        <span class="ref-name">while (условие) { ... }</span>
+        <span class="ref-desc">Цикл: выполняется пока условие истинно</span>
+      </div>
+      <div class="ref-item">
+        <span class="ref-name">continue</span>
+        <span class="ref-desc">Пропустить эту итерацию, перейти к следующей</span>
+      </div>
+      <div class="ref-item">
+        <span class="ref-name">break</span>
+        <span class="ref-desc">Прервать цикл полностью</span>
+      </div>
+    </div>
+
+    <div class="ref-card">
+      <h4>JS / Функции</h4>
+      <div class="ref-item">
+        <span class="ref-name">function имя(a, b) { return a+b; }</span>
+        <span class="ref-desc">Объявление функции с аргументами и возвратом</span>
+      </div>
+      <div class="ref-item">
+        <span class="ref-name">имя(3, 5)</span>
+        <span class="ref-desc">Вызов функции — подставит аргументы и выполнит</span>
+      </div>
+      <div class="ref-item">
+        <span class="ref-name">return значение;</span>
+        <span class="ref-desc">Вернуть результат и выйти из функции</span>
+      </div>
+      <div class="ref-item">
+        <span class="ref-name">return; (без значения)</span>
+        <span class="ref-desc">Просто выйти из функции (ранний выход)</span>
+      </div>
+    </div>
+
+    <div class="ref-card">
+      <h4>JS / Массивы</h4>
+      <div class="ref-item">
+        <span class="ref-name">let arr = [];</span>
+        <span class="ref-desc">Пустой массив</span>
+      </div>
+      <div class="ref-item">
+        <span class="ref-name">arr.push(элемент)</span>
+        <span class="ref-desc">Добавить элемент в конец</span>
+      </div>
+      <div class="ref-item">
+        <span class="ref-name">arr[i]</span>
+        <span class="ref-desc">Обратиться к элементу по индексу (с 0)</span>
+      </div>
+      <div class="ref-item">
+        <span class="ref-name">arr.length</span>
+        <span class="ref-desc">Количество элементов</span>
+      </div>
+      <div class="ref-item">
+        <span class="ref-name">board[r][c]</span>
+        <span class="ref-desc">Двумерный массив: строка r, столбец c</span>
+      </div>
+    </div>
+
+    <div class="ref-card">
+      <h4>JS / Объекты</h4>
+      <div class="ref-item">
+        <span class="ref-name">let obj = { ключ: значение };</span>
+        <span class="ref-desc">Создать объект с набором свойств</span>
+      </div>
+      <div class="ref-item">
+        <span class="ref-name">obj.ключ</span>
+        <span class="ref-desc">Прочитать свойство объекта</span>
+      </div>
+      <div class="ref-item">
+        <span class="ref-name">obj.ключ = новое;</span>
+        <span class="ref-desc">Изменить свойство объекта</span>
+      </div>
+      <div class="ref-item">
+        <span class="ref-name">{ mine: false, revealed: false }</span>
+        <span class="ref-desc">Пример: объект-клетка сапёра</span>
+      </div>
+    </div>
+
+    <div class="ref-card">
+      <h4>JS / Случайность и математика</h4>
+      <div class="ref-item">
+        <span class="ref-name">Math.random()</span>
+        <span class="ref-desc">Случайное число от 0 (включ.) до 1 (не включ.)</span>
+      </div>
+      <div class="ref-item">
+        <span class="ref-name">Math.floor(n)</span>
+        <span class="ref-desc">Округлить вниз: Math.floor(3.9) → 3</span>
+      </div>
+      <div class="ref-item">
+        <span class="ref-name">Math.floor(Math.random() * 10)</span>
+        <span class="ref-desc">Целое случайное число от 0 до 9</span>
+      </div>
+    </div>
+
+    <div class="ref-card">
+      <h4>JS / Рекурсия</h4>
+      <div class="ref-item">
+        <span class="ref-name">function f() { ... f(); }</span>
+        <span class="ref-desc">Функция вызывает саму себя — это рекурсия</span>
+      </div>
+      <div class="ref-item">
+        <span class="ref-name">if (условие) return;</span>
+        <span class="ref-desc">Base case — условие остановки (ОБЯЗАТЕЛЬНО!)</span>
+      </div>
+      <div class="ref-item">
+        <span class="ref-name">⚠️ Без base case →</span>
+        <span class="ref-desc">Maximum call stack size exceeded (бесконечная рекурсия)</span>
+      </div>
+    </div>
+
+    <!-- DOM -->
+    <div class="ref-card">
+      <h4>DOM / Поиск элементов</h4>
+      <div class="ref-item">
+        <span class="ref-name">document.getElementById('id')</span>
+        <span class="ref-desc">Найти элемент по id="" в HTML</span>
+      </div>
+      <div class="ref-item">
+        <span class="ref-name">document.createElement('div')</span>
+        <span class="ref-desc">Создать новый HTML-элемент в памяти</span>
+      </div>
+      <div class="ref-item">
+        <span class="ref-name">document.querySelector('.класс')</span>
+        <span class="ref-desc">Найти первый элемент по CSS-селектору</span>
+      </div>
+    </div>
+
+    <div class="ref-card">
+      <h4>DOM / Изменение элементов</h4>
+      <div class="ref-item">
+        <span class="ref-name">element.appendChild(child)</span>
+        <span class="ref-desc">Вставить дочерний элемент в конец</span>
+      </div>
+      <div class="ref-item">
+        <span class="ref-name">element.textContent = 'текст'</span>
+        <span class="ref-desc">Изменить текстовое содержимое</span>
+      </div>
+      <div class="ref-item">
+        <span class="ref-name">element.innerHTML = ''</span>
+        <span class="ref-desc">Очистить все дочерние элементы</span>
+      </div>
+      <div class="ref-item">
+        <span class="ref-name">element.style.property = 'value'</span>
+        <span class="ref-desc">Изменить CSS-стиль напрямую</span>
+      </div>
+    </div>
+
+    <div class="ref-card">
+      <h4>DOM / Классы и атрибуты</h4>
+      <div class="ref-item">
+        <span class="ref-name">element.classList.add('класс')</span>
+        <span class="ref-desc">Добавить CSS-класс</span>
+      </div>
+      <div class="ref-item">
+        <span class="ref-name">element.classList.remove('класс')</span>
+        <span class="ref-desc">Убрать CSS-класс</span>
+      </div>
+      <div class="ref-item">
+        <span class="ref-name">element.classList.toggle('класс')</span>
+        <span class="ref-desc">Добавить если нет / убрать если есть</span>
+      </div>
+      <div class="ref-item">
+        <span class="ref-name">element.classList.contains('класс')</span>
+        <span class="ref-desc">Проверить, есть ли класс (вернёт true/false)</span>
+      </div>
+      <div class="ref-item">
+        <span class="ref-name">element.setAttribute('data-row', r)</span>
+        <span class="ref-desc">Записать пользовательский атрибут</span>
+      </div>
+      <div class="ref-item">
+        <span class="ref-name">element.dataset.row</span>
+        <span class="ref-desc">Прочитать data-row="" как dataset.row</span>
+      </div>
+    </div>
+
+    <div class="ref-card">
+      <h4>DOM / События</h4>
+      <div class="ref-item">
+        <span class="ref-name">element.addEventListener('click', fn)</span>
+        <span class="ref-desc">Подписаться на левый клик</span>
+      </div>
+      <div class="ref-item">
+        <span class="ref-name">element.addEventListener('contextmenu', fn)</span>
+        <span class="ref-desc">Подписаться на правый клик</span>
+      </div>
+      <div class="ref-item">
+        <span class="ref-name">event.preventDefault()</span>
+        <span class="ref-desc">Отменить стандартное действие браузера</span>
+      </div>
+      <div class="ref-item">
+        <span class="ref-name">function(event) { event.target }</span>
+        <span class="ref-desc">Элемент, на котором произошло событие</span>
+      </div>
+    </div>
+
+    <div class="ref-card">
+      <h4>JS / Таймеры</h4>
+      <div class="ref-item">
+        <span class="ref-name">setInterval(fn, 1000)</span>
+        <span class="ref-desc">Вызывать fn каждые 1000 мс (1 секунда)</span>
+      </div>
+      <div class="ref-item">
+        <span class="ref-name">clearInterval(id)</span>
+        <span class="ref-desc">Остановить интервал по его id</span>
+      </div>
+      <div class="ref-item">
+        <span class="ref-name">setTimeout(fn, 500)</span>
+        <span class="ref-desc">Вызвать fn один раз через 500 мс</span>
+      </div>
+      <div class="ref-item">
+        <span class="ref-name">let id = setInterval(...)</span>
+        <span class="ref-desc">Сохрани id — понадобится для clearInterval!</span>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<hr>
+
+<!-- ====== УРОКИ ====== -->
+<section class="section">
+  <h2 class="section-title">🎓 Уроки</h2>
+  <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:1.5rem;">
+    Кликни на урок чтобы раскрыть. Каждый урок содержит теорию, учебный пример (не из игры), 
+    задание для самостоятельного написания, эксперимент и педагогическое объяснение.
+  </p>
+
+  <!-- ===== УРОК 1 ===== -->
+  <div class="lesson" id="lesson-1">
+    <div class="lesson-header" onclick="this.parentElement.classList.toggle('open')">
+      <span class="lesson-num">УРОК 01</span>
+      <div class="lesson-title-wrap">
+        <div class="lesson-title">HTML + CSS — Каркас страницы</div>
+        <div class="lesson-subtitle">Структура документа, теги, стили, сетка</div>
+      </div>
+      <span class="lesson-arrow">▼</span>
+    </div>
+    <div class="lesson-body">
+
+      <div class="block block-goal">
+        <div class="block-title">🎯 Цель урока</div>
+        <p>Создать три файла проекта и сделать статичную страницу с заголовком, контейнером для поля и кнопкой «Новая игра». Без JavaScript — только HTML и CSS.</p>
+      </div>
+
+      <div class="block block-teaches">
+        <div class="block-title">💡 Чему учит этот этап (скажи на защите)</div>
+        <p>Любой сайт или приложение начинается с HTML-скелета. HTML — это <strong>структура</strong> (что на странице), CSS — это <strong>внешний вид</strong> (как это выглядит), JS — это <strong>поведение</strong> (что происходит при действиях). Этот принцип разделения используется в каждом веб-проекте планеты.</p>
+      </div>
+
+      <h3 style="margin:1.5rem 0 0.75rem; font-family:var(--font-head); font-size:1rem;">📚 Теория</h3>
+
+      <div class="theory-block">
+        <h4>Структура HTML-файла</h4>
+        <p style="font-size:0.9rem; margin-bottom:0.75rem;">Каждый HTML-документ начинается с одних и тех же строк:</p>
+        <div class="code-label">Скелет HTML-файла</div>
+        <pre><code><span class="cm">&lt;!-- Всегда первая строка: тип документа --&gt;</span>
+<span class="kw">&lt;!DOCTYPE html&gt;</span>
+<span class="kw">&lt;html</span> <span class="str">lang="ru"</span><span class="kw">&gt;</span>
+
+<span class="kw">&lt;head&gt;</span>
+  <span class="cm">&lt;!-- Мета-информация: кодировка, заголовок вкладки --&gt;</span>
+  <span class="kw">&lt;meta</span> <span class="str">charset="UTF-8"</span><span class="kw">&gt;</span>
+  <span class="kw">&lt;title&gt;</span>Заголовок вкладки<span class="kw">&lt;/title&gt;</span>
+  <span class="cm">&lt;!-- Подключение CSS-файла --&gt;</span>
+  <span class="kw">&lt;link</span> <span class="str">rel="stylesheet"</span> <span class="str">href="style.css"</span><span class="kw">&gt;</span>
+<span class="kw">&lt;/head&gt;</span>
+
+<span class="kw">&lt;body&gt;</span>
+  <span class="cm">&lt;!-- Весь видимый контент —здесь --&gt;</span>
+  <span class="kw">&lt;h1&gt;</span>Привет!<span class="kw">&lt;/h1&gt;</span>
+  <span class="cm">&lt;!-- Подключение JS в конце body (важно!) --&gt;</span>
+  <span class="kw">&lt;script</span> <span class="str">src="script.js"</span><span class="kw">&gt;&lt;/script&gt;</span>
+<span class="kw">&lt;/body&gt;</span>
+
+<span class="kw">&lt;/html&gt;</span></code></pre>
+      </div>
+
+      <div class="theory-block" style="margin-top:1rem;">
+        <h4>Важные теги для сапёра</h4>
+        <div class="code-label">Учебный пример (не из игры)</div>
+        <pre><code><span class="cm">&lt;!-- div — универсальный блок-контейнер --&gt;</span>
+<span class="kw">&lt;div</span> <span class="str">id="board"</span><span class="kw">&gt;</span>
+  <span class="cm">&lt;!-- Сюда JavaScript вставит клетки --&gt;</span>
+<span class="kw">&lt;/div&gt;</span>
+
+<span class="cm">&lt;!-- button — кнопка с обработчиком --&gt;</span>
+<span class="kw">&lt;button</span> <span class="str">id="new-game"</span><span class="kw">&gt;</span>Новая игра<span class="kw">&lt;/button&gt;</span>
+
+<span class="cm">&lt;!-- span — строчный контейнер (для счётчика мин и таймера) --&gt;</span>
+<span class="kw">&lt;span</span> <span class="str">id="mine-count"</span><span class="kw">&gt;</span>15<span class="kw">&lt;/span&gt;</span></code></pre>
+      </div>
+
+      <div class="theory-block" style="margin-top:1rem;">
+        <h4>CSS: тёмный фон и сетка</h4>
+        <p style="font-size:0.9rem; margin-bottom:0.75rem;">
+          <code>display: grid</code> + <code>grid-template-columns</code> — это способ разместить элементы в ровные ряды и столбцы. 
+          Идеально для поля сапёра!
+        </p>
+        <div class="code-label">Учебный пример CSS-сетки</div>
+        <pre><code><span class="cm">/* Общий стиль страницы */</span>
+<span class="fn">body</span> {
+  <span class="str">background-color</span>: <span class="num">#1a1a2e</span>;
+  <span class="str">color</span>: <span class="num">#d4d4e8</span>;
+  <span class="str">font-family</span>: <span class="num">Arial, sans-serif</span>;
+  <span class="str">display</span>: <span class="num">flex</span>;
+  <span class="str">flex-direction</span>: <span class="num">column</span>;
+  <span class="str">align-items</span>: <span class="num">center</span>;
+  <span class="str">min-height</span>: <span class="num">100vh</span>;
+}
+
+<span class="cm">/* Контейнер поля: CSS-сетка */</span>
+<span class="fn">#board</span> {
+  <span class="str">display</span>: <span class="num">grid</span>;
+  <span class="cm">/* 10 столбцов по 32px — изменишь в JS через style */</span>
+  <span class="str">grid-template-columns</span>: <span class="fn">repeat</span>(<span class="num">10</span>, <span class="num">32px</span>);
+  <span class="str">gap</span>: <span class="num">2px</span>;
+  <span class="str">background</span>: <span class="num">#2a2a4a</span>;
+  <span class="str">padding</span>: <span class="num">4px</span>;
+  <span class="str">border-radius</span>: <span class="num">6px</span>;
+}
+
+<span class="cm">/* Стиль одной клетки */</span>
+<span class="fn">.cell</span> {
+  <span class="str">width</span>:  <span class="num">32px</span>;
+  <span class="str">height</span>: <span class="num">32px</span>;
+  <span class="str">background</span>: <span class="num">#3a3a5a</span>;
+  <span class="str">border-radius</span>: <span class="num">3px</span>;
+  <span class="str">cursor</span>: <span class="num">pointer</span>;
+  <span class="str">display</span>: <span class="num">flex</span>;
+  <span class="str">align-items</span>: <span class="num">center</span>;
+  <span class="str">justify-content</span>: <span class="num">center</span>;
+  <span class="str">font-weight</span>: <span class="num">bold</span>;
+  <span class="str">font-size</span>: <span class="num">14px</span>;
+}
+<span class="fn">.cell.revealed</span> { <span class="str">background</span>: <span class="num">#1a1a2e</span>; <span class="str">cursor</span>: <span class="num">default</span>; }
+<span class="fn">.cell.mine</span>     { <span class="str">background</span>: <span class="num">#c0392b</span>; }</code></pre>
+      </div>
+
+      <div class="block block-task" style="margin-top:1.25rem;">
+        <div class="block-title">✏️ Задание — напиши сам</div>
+        <ol>
+          <li>Создай папку <code>minesweeper/</code> и три файла: <code>index.html</code>, <code>style.css</code>, <code>script.js</code>.</li>
+          <li>В <code>index.html</code>:
+            <ul style="margin-top:0.4rem;">
+              <li>Добавь заголовок <code>&lt;h1&gt;Сапёр&lt;/h1&gt;</code></li>
+              <li>Добавь <code>&lt;div id="board"&gt;&lt;/div&gt;</code> — контейнер для поля</li>
+              <li>Добавь <code>&lt;button id="new-game"&gt;Новая игра 🔄&lt;/button&gt;</code></li>
+              <li>Добавь строку <code>&lt;span id="mine-count"&gt;&lt;/span&gt;</code> для счётчика мин</li>
+              <li>Добавь строку <code>&lt;span id="timer"&gt;0&lt;/span&gt;</code> для таймера</li>
+              <li>Подключи <code>style.css</code> в <code>&lt;head&gt;</code></li>
+              <li>Подключи <code>script.js</code> перед закрывающим <code>&lt;/body&gt;</code></li>
+            </ul>
+          </li>
+          <li>В <code>style.css</code>: задай тёмный фон для <code>body</code>, стиль для <code>#board</code> (display: grid) и класс <code>.cell</code>. Добавь классы <code>.revealed</code> и <code>.mine</code> для разных состояний клетки.</li>
+          <li>Открой <code>index.html</code> в браузере — ты должен увидеть заголовок и кнопку на тёмном фоне.</li>
+        </ol>
+      </div>
+
+      <div class="block block-exp">
+        <div class="block-title">🔬 Эксперимент</div>
+        <p>В CSS для <code>#board</code> измени <code>grid-template-columns: repeat(10, 32px)</code> на <code>repeat(5, 64px)</code>.
+        Что изменится? Потом поменяй <code>gap: 2px</code> на <code>gap: 10px</code>. Верни обратно.
+        <br><strong>Почему это важно:</strong> ты только что понял, как работает CSS Grid — один из самых популярных инструментов верстальщика.</p>
+      </div>
+
+      <div class="block block-answer">
+        <div class="block-title">📝 Подсказка педагогу</div>
+        <p>Убедись, что <code>&lt;script src="script.js"&gt;</code> стоит <strong>перед</strong> <code>&lt;/body&gt;</code>, а не в <code>&lt;head&gt;</code>.
+        Иначе JavaScript будет пытаться найти элементы DOM до того, как они созданы — и получит <code>null</code>. Это классическая ошибка новичков.</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== УРОК 2 ===== -->
+  <div class="lesson" id="lesson-2">
+    <div class="lesson-header" onclick="this.parentElement.classList.toggle('open')">
+      <span class="lesson-num">УРОК 02</span>
+      <div class="lesson-title-wrap">
+        <div class="lesson-title">Подключение JS и переменные — Настройки игры</div>
+        <div class="lesson-subtitle">let, const, объект настроек, console.log</div>
+      </div>
+      <span class="lesson-arrow">▼</span>
+    </div>
+    <div class="lesson-body">
+
+      <div class="block block-goal">
+        <div class="block-title">🎯 Цель урока</div>
+        <p>Создать файл <code>script.js</code>, объявить константы настроек игры и убедиться, что JS работает через <code>console.log</code>.</p>
+      </div>
+
+      <div class="block block-teaches">
+        <div class="block-title">💡 Чему учит этот этап (скажи на защите)</div>
+        <p>Все «магические числа» в программе должны быть вынесены в переменные с понятными именами.
+        Хочешь сделать поле 16×16 с 40 минами? Меняешь три строчки — весь остальной код работает без изменений.
+        Этот принцип называется <strong>«единственный источник правды»</strong> и применяется в любом проекте.</p>
+      </div>
+
+      <h3 style="margin:1.5rem 0 0.75rem; font-family:var(--font-head); font-size:1rem;">📚 Теория</h3>
+
+      <div class="theory-block">
+        <h4>let vs const — в чём разница?</h4>
+        <div class="code-label">Учебный пример</div>
+        <pre><code><span class="cm">// const — константа: нельзя переназначить</span>
+<span class="kw">const</span> PI <span class="op">=</span> <span class="num">3.14159</span>;
+<span class="cm">// PI = 3; ← ОШИБКА! Нельзя изменить константу</span>
+
+<span class="cm">// let — переменная: можно изменить</span>
+<span class="kw">let</span> score <span class="op">=</span> <span class="num">0</span>;
+score <span class="op">=</span> score <span class="op">+</span> <span class="num">10</span>;  <span class="cm">// теперь score = 10</span>
+score <span class="op">+=</span> <span class="num">5</span>;         <span class="cm">// то же самое: score = 15</span>
+
+<span class="cm">// Правило: если значение не меняется — используй const</span>
+<span class="cm">// Если может измениться — используй let</span></code></pre>
+      </div>
+
+      <div class="theory-block" style="margin-top:1rem;">
+        <h4>Объект — набор настроек</h4>
+        <p style="font-size:0.9rem; margin-bottom:0.75rem;">
+          Объект — это как анкета: набор полей (ключей) с их значениями. Можно сгруппировать связанные настройки в один объект.
+        </p>
+        <div class="code-label">Учебный пример — конфигурация приложения</div>
+        <pre><code><span class="cm">// Отдельные переменные (менее удобно)</span>
+<span class="kw">const</span> APP_NAME <span class="op">=</span> <span class="str">'Мой сайт'</span>;
+<span class="kw">const</span> APP_VERSION <span class="op">=</span> <span class="str">'1.0'</span>;
+<span class="kw">const</span> MAX_USERS <span class="op">=</span> <span class="num">100</span>;
+
+<span class="cm">// Объект настроек (удобнее — всё вместе)</span>
+<span class="kw">const</span> CONFIG <span class="op">=</span> {
+  name:     <span class="str">'Мой сайт'</span>,
+  version:  <span class="str">'1.0'</span>,
+  maxUsers: <span class="num">100</span>,
+};
+
+<span class="cm">// Обращение к полям объекта:</span>
+console.<span class="fn">log</span>(CONFIG.name);     <span class="cm">// 'Мой сайт'</span>
+console.<span class="fn">log</span>(CONFIG.maxUsers); <span class="cm">// 100</span></code></pre>
+      </div>
+
+      <div class="block block-task">
+        <div class="block-title">✏️ Задание — напиши сам</div>
+        <p>Открой <code>script.js</code> и напиши:</p>
+        <ol>
+          <li>Три константы: <code>const ROWS = 10;</code>, <code>const COLS = 10;</code>, <code>const MINES = 15;</code></li>
+          <li>Строку <code>console.log('Настройки:', ROWS, COLS, MINES);</code></li>
+          <li>Открой браузер, нажми <strong>F12</strong> (или правая кнопка → Просмотр кода → вкладка Console). Ты должен увидеть: <code>Настройки: 10 10 15</code></li>
+          <li><strong>Бонус:</strong> создай объект <code>const SETTINGS = { rows: 10, cols: 10, mines: 15 };</code> и выведи его в консоль. Чем отличается вывод?</li>
+        </ol>
+      </div>
+
+      <div class="block block-exp">
+        <div class="block-title">🔬 Эксперимент</div>
+        <p>Попробуй написать <code>ROWS = 20;</code> после объявления константы. Что произойдёт в консоли?
+        Теперь замени <code>const ROWS</code> на <code>let ROWS</code> и попробуй снова.
+        <br><strong>Вывод:</strong> <code>const</code> защищает от случайного изменения важных значений.</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== УРОК 3 ===== -->
+  <div class="lesson" id="lesson-3">
+    <div class="lesson-header" onclick="this.parentElement.classList.toggle('open')">
+      <span class="lesson-num">УРОК 03</span>
+      <div class="lesson-title-wrap">
+        <div class="lesson-title">Двумерный массив — Игровое поле в памяти</div>
+        <div class="lesson-subtitle">Массив массивов, вложенные циклы, объект-клетка</div>
+      </div>
+      <span class="lesson-arrow">▼</span>
+    </div>
+    <div class="lesson-body">
+
+      <div class="block block-goal">
+        <div class="block-title">🎯 Цель урока</div>
+        <p>Написать функцию <code>createBoard()</code>, которая создаёт двумерный массив <code>ROWS × COLS</code>.
+        Каждая клетка — объект с четырьмя свойствами. Это «внутренняя модель» игры — данные без отображения.</p>
+      </div>
+
+      <div class="block block-teaches">
+        <div class="block-title">💡 Чему учит этот этап (скажи на защите)</div>
+        <p>Двумерный массив — это <strong>фундаментальная структура данных</strong>. Excel — это двумерный массив ячеек.
+        Изображение — это двумерный массив пикселей. Карта в играх (Minecraft, Civilization) — двумерный массив тайлов.
+        Любая таблица в базе данных — тоже двумерная структура. Понять этот урок значит понять устройство данных в реальных системах.</p>
+      </div>
+
+      <h3 style="margin:1.5rem 0 0.75rem; font-family:var(--font-head); font-size:1rem;">📚 Теория</h3>
+
+      <div class="analogy">
+        Представь шкаф: у него есть полки (строки), а на каждой полке стоят коробки (столбцы). 
+        Чтобы достать коробку, нужно назвать НОМЕР ПОЛКИ и МЕСТО НА ПОЛКЕ: <code>шкаф[полка][место]</code>.
+        Вот и весь двумерный массив!
+      </div>
+
+      <div class="theory-block">
+        <h4>Как создать двумерный массив</h4>
+        <div class="code-label">Учебный пример — универсальная функция создания сетки</div>
+        <pre><code><span class="kw">function</span> <span class="fn">createGrid</span>(rows, cols, fillValue) {
+  <span class="kw">let</span> grid <span class="op">=</span> [];                    <span class="cm">// Внешний массив (список строк)</span>
+
+  <span class="kw">for</span> (<span class="kw">let</span> r <span class="op">=</span> <span class="num">0</span>; r <span class="op">&lt;</span> rows; r<span class="op">++</span>) {   <span class="cm">// Проходим по строкам</span>
+    <span class="kw">let</span> row <span class="op">=</span> [];                   <span class="cm">// Создаём пустую строку</span>
+    <span class="kw">for</span> (<span class="kw">let</span> c <span class="op">=</span> <span class="num">0</span>; c <span class="op">&lt;</span> cols; c<span class="op">++</span>) { <span class="cm">// Проходим по столбцам</span>
+      row.<span class="fn">push</span>(fillValue);          <span class="cm">// Заполняем строку значениями</span>
+    }
+    grid.<span class="fn">push</span>(row);               <span class="cm">// Добавляем строку в сетку</span>
+  }
+  <span class="kw">return</span> grid;
+}
+
+<span class="cm">// Пример: сетка 3×3 заполненная нулями</span>
+<span class="kw">let</span> example <span class="op">=</span> <span class="fn">createGrid</span>(<span class="num">3</span>, <span class="num">3</span>, <span class="num">0</span>);
+<span class="cm">// [[0,0,0], [0,0,0], [0,0,0]]</span>
+
+<span class="cm">// Обращение к элементу: строка 1, столбец 2</span>
+console.<span class="fn">log</span>(example[<span class="num">1</span>][<span class="num">2</span>]);  <span class="cm">// 0</span>
+example[<span class="num">1</span>][<span class="num">2</span>] <span class="op">=</span> <span class="num">99</span>;         <span class="cm">// Изменить элемент</span></code></pre>
+      </div>
+
+      <div class="theory-block" style="margin-top:1rem;">
+        <h4>Объект — набор свойств у одной клетки</h4>
+        <p style="font-size:0.9rem; margin-bottom:0.75rem;">
+          Клетка сапёра — не просто число. У неё несколько характеристик: есть ли мина, открыта ли, стоит ли флаг, сколько мин рядом.
+          Всё это — поля одного объекта.
+        </p>
+        <div class="code-label">Учебный пример — объект с несколькими свойствами</div>
+        <pre><code><span class="cm">// Объект описывает один предмет с несколькими характеристиками</span>
+<span class="kw">let</span> student <span class="op">=</span> {
+  name:  <span class="str">'Иван'</span>,   <span class="cm">// строка</span>
+  age:   <span class="num">15</span>,      <span class="cm">// число</span>
+  knows: <span class="kw">true</span>,   <span class="cm">// булево (true/false)</span>
+};
+
+<span class="cm">// Обращение к свойству через точку:</span>
+console.<span class="fn">log</span>(student.name);  <span class="cm">// 'Иван'</span>
+student.age <span class="op">=</span> <span class="num">16</span>;             <span class="cm">// Изменить свойство</span></code></pre>
+      </div>
+
+      <div class="block block-task">
+        <div class="block-title">✏️ Задание — напиши сам</div>
+        <p>В <code>script.js</code> напиши функцию <code>createBoard()</code>:</p>
+        <ul>
+          <li>Используй уже объявленные <code>ROWS</code> и <code>COLS</code> (не передавай их аргументами)</li>
+          <li>Каждая клетка — объект: <code>{ mine: false, revealed: false, flagged: false, neighborMines: 0 }</code></li>
+          <li>Функция должна вернуть двумерный массив через <code>return</code></li>
+          <li>После функции напиши: <code>let board = createBoard();</code></li>
+          <li>Проверь: <code>console.log(board[0][0]);</code> должен вывести объект с четырьмя свойствами</li>
+        </ul>
+        <p style="margin-top:0.75rem; font-size:0.88rem; color:var(--text-muted);">
+          💡 Подсказка: структура похожа на учебный пример <code>createGrid</code>, но вместо <code>fillValue</code> в <code>push()</code> подставь объект клетки.
+        </p>
+      </div>
+
+      <div class="block block-exp">
+        <div class="block-title">🔬 Эксперимент</div>
+        <p>После создания доски напиши:
+        <code>board[3][5].mine = true;</code> — «поставь мину на клетку (3,5)».<br>
+        Выведи <code>board[3][5]</code> и <code>board[3][4]</code> в консоль. Видишь разницу?<br>
+        <strong>Вопрос на подумать:</strong> почему мы используем массив объектов, а не три отдельных массива (minesBoard, revealedBoard, flaggedBoard)?</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== УРОК 4 ===== -->
+  <div class="lesson" id="lesson-4">
+    <div class="lesson-header" onclick="this.parentElement.classList.toggle('open')">
+      <span class="lesson-num">УРОК 04</span>
+      <div class="lesson-title-wrap">
+        <div class="lesson-title">DOM-манипуляции — Рисуем поле в браузере</div>
+        <div class="lesson-subtitle">createElement, appendChild, classList, CSS Grid</div>
+      </div>
+      <span class="lesson-arrow">▼</span>
+    </div>
+    <div class="lesson-body">
+
+      <div class="block block-goal">
+        <div class="block-title">🎯 Цель урока</div>
+        <p>Написать функцию <code>renderBoard()</code>, которая проходит по двумерному массиву и превращает каждую клетку-объект в HTML-элемент на экране. Это «мост» между данными и отображением.</p>
+      </div>
+
+      <div class="block block-teaches">
+        <div class="block-title">💡 Чему учит этот этап (скажи на защите)</div>
+        <p>DOM (Document Object Model) — это API браузера, позволяющий менять содержимое страницы из JavaScript.
+        <strong>Любой сайт в мире работает через DOM-манипуляции.</strong> Когда ты видишь «показать ещё» на YouTube, 
+        кнопку «нравится» в VK, список товаров на Wildberries — это JavaScript создаёт элементы через <code>createElement</code>
+        и добавляет через <code>appendChild</code>. Именно это и называется «фронтенд-разработка».</p>
+      </div>
+
+      <h3 style="margin:1.5rem 0 0.75rem; font-family:var(--font-head); font-size:1rem;">📚 Теория</h3>
+
+      <div class="analogy">
+        DOM — это как конструктор LEGO для страницы. <code>createElement('div')</code> — достать деталь из коробки. 
+        <code>classList.add('cell')</code> — раскрасить деталь. <code>appendChild(cell)</code> — прикрепить деталь к модели.
+      </div>
+
+      <div class="theory-block">
+        <h4>Основные DOM-методы</h4>
+        <div class="code-label">Учебный пример — создать и вставить элемент</div>
+        <pre><code><span class="cm">// 1. Найти существующий контейнер на странице</span>
+<span class="kw">let</span> container <span class="op">=</span> document.<span class="fn">getElementById</span>(<span class="str">'board'</span>);
+
+<span class="cm">// 2. Создать новый элемент (пока он только в памяти)</span>
+<span class="kw">let</span> cell <span class="op">=</span> document.<span class="fn">createElement</span>(<span class="str">'div'</span>);
+
+<span class="cm">// 3. Добавить CSS-класс</span>
+cell.classList.<span class="fn">add</span>(<span class="str">'cell'</span>);
+
+<span class="cm">// 4. Установить текст</span>
+cell.textContent <span class="op">=</span> <span class="str">'5'</span>;
+
+<span class="cm">// 5. Вставить элемент в контейнер (появится на странице)</span>
+container.<span class="fn">appendChild</span>(cell);</code></pre>
+      </div>
+
+      <div class="theory-block" style="margin-top:1rem;">
+        <h4>Двойной цикл для двумерного массива</h4>
+        <div class="code-label">Учебный пример — обход сетки и создание элементов</div>
+        <pre><code><span class="kw">function</span> <span class="fn">renderGrid</span>(grid) {
+  <span class="kw">let</span> container <span class="op">=</span> document.<span class="fn">getElementById</span>(<span class="str">'board'</span>);
+  container.innerHTML <span class="op">=</span> <span class="str">''</span>;  <span class="cm">// Очистить от старых элементов</span>
+
+  <span class="cm">// Настроить CSS Grid: столбцов = количество колонок</span>
+  container.style.gridTemplateColumns <span class="op">=</span>
+    <span class="str">`repeat(<span class="op">${</span>grid[<span class="num">0</span>].length<span class="op">}</span>, 32px)`</span>;
+
+  <span class="kw">for</span> (<span class="kw">let</span> r <span class="op">=</span> <span class="num">0</span>; r <span class="op">&lt;</span> grid.length; r<span class="op">++</span>) {
+    <span class="kw">for</span> (<span class="kw">let</span> c <span class="op">=</span> <span class="num">0</span>; c <span class="op">&lt;</span> grid[r].length; c<span class="op">++</span>) {
+      <span class="kw">let</span> el <span class="op">=</span> document.<span class="fn">createElement</span>(<span class="str">'div'</span>);
+      el.classList.<span class="fn">add</span>(<span class="str">'cell'</span>);
+      el.textContent <span class="op">=</span> grid[r][c];  <span class="cm">// значение из массива</span>
+      container.<span class="fn">appendChild</span>(el);
+    }
+  }
+}</code></pre>
+      </div>
+
+      <div class="block block-task">
+        <div class="block-title">✏️ Задание — напиши сам</div>
+        <p>Напиши функцию <code>renderBoard()</code> в <code>script.js</code>:</p>
+        <ol>
+          <li>Получи контейнер через <code>document.getElementById('board')</code></li>
+          <li>Очисти его: <code>container.innerHTML = ''</code></li>
+          <li>Установи количество столбцов через <code>container.style.gridTemplateColumns</code> (используй переменную <code>COLS</code>)</li>
+          <li>Пройди по всем строкам и столбцам <code>board</code></li>
+          <li>Для каждой клетки создай <code>div</code> с классом <code>'cell'</code></li>
+          <li>Пока просто ставь клетке <code>textContent = '?'</code> (потом заменишь на реальные данные)</li>
+          <li>Вставь каждый <code>div</code> в контейнер</li>
+          <li>В конце файла вызови: <code>board = createBoard(); renderBoard();</code></li>
+          <li>Обнови браузер — ты должен увидеть сетку из клеток со знаками «?»</li>
+        </ol>
+      </div>
+
+      <div class="block block-exp">
+        <div class="block-title">🔬 Эксперимент</div>
+        <p>В <code>renderBoard()</code> временно измени <code>el.textContent = '?'</code> на отображение данных из массива.
+        Например: для каждой клетки выведи <code>r + ',' + c</code> (координаты). Это поможет убедиться, что нумерация строк и столбцов правильная.
+        <br>Теперь открой DevTools → Elements и посмотри структуру HTML. Видишь как JavaScript создал все div-ы?</p>
+      </div>
+
+      <div class="block block-error">
+        <div class="block-title">⚠️ Частая ошибка</div>
+        <p>Если <code>document.getElementById('board')</code> возвращает <code>null</code> — значит JavaScript запускается раньше, чем HTML создал элемент.
+        Убедись, что тег <code>&lt;script&gt;</code> стоит <strong>в самом конце</strong> <code>&lt;body&gt;</code>, после всех HTML-элементов.</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== УРОК 5 ===== -->
+  <div class="lesson" id="lesson-5">
+    <div class="lesson-header" onclick="this.parentElement.classList.toggle('open')">
+      <span class="lesson-num">УРОК 05</span>
+      <div class="lesson-title-wrap">
+        <div class="lesson-title">Случайность — Расстановка мин</div>
+        <div class="lesson-subtitle">Math.random(), Math.floor(), цикл while</div>
+      </div>
+      <span class="lesson-arrow">▼</span>
+    </div>
+    <div class="lesson-body">
+
+      <div class="block block-goal">
+        <div class="block-title">🎯 Цель урока</div>
+        <p>Написать функцию <code>placeMines(board, count)</code>, которая расставляет ровно <code>count</code> мин в случайные клетки поля.</p>
+      </div>
+
+      <div class="block block-teaches">
+        <div class="block-title">💡 Чему учит этот этап (скажи на защите)</div>
+        <p>Паттерн «случайность + контроль количества» через <code>while</code> встречается повсюду:
+        генератор паролей (выбрать случайные символы, пока длина не нужная),
+        перемешивание плейлиста (расставить треки случайно, по одному разу),
+        рандомная расстановка врагов на карте в игре.
+        Всюду — один приём: <code>while (нужное_количество_не_достигнуто)</code>.</p>
+      </div>
+
+      <h3 style="margin:1.5rem 0 0.75rem; font-family:var(--font-head); font-size:1rem;">📚 Теория</h3>
+
+      <div class="theory-block">
+        <h4>Math.random() и Math.floor()</h4>
+        <p style="font-size:0.9rem; margin-bottom:0.75rem;">
+          <code>Math.random()</code> возвращает случайное число с плавающей точкой от 0 (включительно) до 1 (не включительно).
+          Чтобы получить целое число, используют <code>Math.floor()</code> — округление вниз.
+        </p>
+        <div class="code-label">Учебный пример — генератор случайных целых чисел</div>
+        <pre><code><span class="cm">// Math.random() → например: 0.7342</span>
+<span class="cm">// Math.random() * 10 → например: 7.342</span>
+<span class="cm">// Math.floor(7.342) → 7 (целое число 0..9)</span>
+
+<span class="kw">function</span> <span class="fn">randomInt</span>(min, max) {
+  <span class="cm">// Случайное целое число от min (включ.) до max (не включ.)</span>
+  <span class="kw">return</span> Math.<span class="fn">floor</span>(Math.<span class="fn">random</span>() <span class="op">*</span> (max <span class="op">-</span> min)) <span class="op">+</span> min;
+}
+
+console.<span class="fn">log</span>(<span class="fn">randomInt</span>(<span class="num">0</span>, <span class="num">10</span>));  <span class="cm">// 0, 1, 2, ... или 9</span>
+console.<span class="fn">log</span>(<span class="fn">randomInt</span>(<span class="num">1</span>, <span class="num">7</span>));   <span class="cm">// как бросок кубика: 1..6</span></code></pre>
+      </div>
+
+      <div class="theory-block" style="margin-top:1rem;">
+        <h4>Цикл while — «пока не сделано N штук»</h4>
+        <div class="code-label">Учебный пример — расставить 5 звёздочек не повторяясь</div>
+        <pre><code><span class="kw">let</span> positions <span class="op">=</span> [<span class="kw">false</span>, <span class="kw">false</span>, <span class="kw">false</span>, <span class="kw">false</span>, <span class="kw">false</span>,
+                  <span class="kw">false</span>, <span class="kw">false</span>, <span class="kw">false</span>, <span class="kw">false</span>, <span class="kw">false</span>];
+<span class="kw">let</span> placed <span class="op">=</span> <span class="num">0</span>;         <span class="cm">// счётчик расставленных</span>
+<span class="kw">let</span> needed <span class="op">=</span> <span class="num">3</span>;         <span class="cm">// нужно расставить 3 штуки</span>
+
+<span class="kw">while</span> (placed <span class="op">&lt;</span> needed) {          <span class="cm">// пока не расставили 3</span>
+  <span class="kw">let</span> idx <span class="op">=</span> <span class="fn">randomInt</span>(<span class="num">0</span>, <span class="num">10</span>);    <span class="cm">// случайный индекс</span>
+  <span class="kw">if</span> (positions[idx] <span class="op">===</span> <span class="kw">false</span>) { <span class="cm">// если место свободно</span>
+    positions[idx] <span class="op">=</span> <span class="kw">true</span>;         <span class="cm">// занять</span>
+    placed<span class="op">++</span>;                       <span class="cm">// увеличить счётчик</span>
+  }
+  <span class="cm">// если место занято — цикл повторится и выберет другое</span>
+}
+
+console.<span class="fn">log</span>(positions);
+<span class="cm">// [false, false, true, false, true, false, false, true, false, false]</span>
+<span class="cm">// (позиции для звёздочек случайные, но ровно 3)</span></code></pre>
+      </div>
+
+      <div class="block block-task">
+        <div class="block-title">✏️ Задание — напиши сам</div>
+        <p>Напиши функцию <code>placeMines(board, count)</code>:</p>
+        <ol>
+          <li>Используй переменную-счётчик <code>placed = 0</code></li>
+          <li>Цикл <code>while (placed &lt; count)</code></li>
+          <li>Внутри цикла: выбери случайную строку (от 0 до ROWS-1) и случайный столбец (от 0 до COLS-1)</li>
+          <li>Если <code>board[r][c].mine === false</code> — поставь мину (<code>= true</code>) и увеличь счётчик</li>
+          <li>Если уже заминировано — ничего не делать (цикл повторится)</li>
+          <li>После функции вызови: <code>placeMines(board, MINES);</code></li>
+          <li>Проверь: посчитай мины в консоли:
+            <br><code>let mineCount = 0;</code>
+            <br><code>for (let r = 0; r &lt; ROWS; r++) for (let c = 0; c &lt; COLS; c++) if (board[r][c].mine) mineCount++;</code>
+            <br><code>console.log('Мин:', mineCount); // должно быть 15</code>
+          </li>
+        </ol>
+      </div>
+
+      <div class="block block-exp">
+        <div class="block-title">🔬 Эксперимент</div>
+        <p>Временно добавь в начало цикла while: <code>console.log('Попытка:', r, c);</code>
+        Запусти и посмотри в консоль — видишь, что при попытке занять уже занятую клетку цикл идёт дальше?
+        <br>Теперь поставь <code>MINES = 99</code> (почти весь экран — 100 клеток). Что происходит? Сколько раз цикл пытается найти свободное место?
+        <br>Верни <code>MINES = 15</code>.</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== УРОК 6 ===== -->
+  <div class="lesson" id="lesson-6">
+    <div class="lesson-header" onclick="this.parentElement.classList.toggle('open')">
+      <span class="lesson-num">УРОК 06</span>
+      <div class="lesson-title-wrap">
+        <div class="lesson-title">Обход соседей — Подсчёт мин вокруг клетки</div>
+        <div class="lesson-subtitle">Вложенный цикл dr/dc, проверка границ массива</div>
+      </div>
+      <span class="lesson-arrow">▼</span>
+    </div>
+    <div class="lesson-body">
+
+      <div class="block block-goal">
+        <div class="block-title">🎯 Цель урока</div>
+        <p>Написать функцию <code>calculateNumbers(board)</code>, которая для каждой клетки без мины считает, сколько мин стоит в 8 соседних клетках, и сохраняет результат в <code>neighborMines</code>.</p>
+      </div>
+
+      <div class="block block-teaches">
+        <div class="block-title">💡 Чему учит этот этап (скажи на защите)</div>
+        <p>«Обход соседей в сетке» — один из <strong>самых часто используемых алгоритмических паттернов</strong>.
+        Фильтр размытия (blur) в Photoshop — берёт среднее значение пикселя и его соседей.
+        Алгоритм Game of Life — считает живых соседей.
+        Поиск пути в навигаторе — проверяет соседние ячейки карты.
+        Рекомендации «похожих товаров» в ML — соседи в пространстве признаков.
+        Везде — один и тот же двойной цикл с dr и dc.</p>
+      </div>
+
+      <h3 style="margin:1.5rem 0 0.75rem; font-family:var(--font-head); font-size:1rem;">📚 Теория</h3>
+
+      <div class="analogy">
+        Клетка (2, 3) — это центр. Её соседи — это все клетки на расстоянии 1 шага.
+        Если идти от -1 до +1 по строкам (dr) и столбцам (dc) — получим все 8 соседей.
+        Нужно только пропустить (0, 0) — это сама клетка — и клетки за краем поля.
+      </div>
+
+      <div class="theory-block">
+        <h4>Функция поиска соседей</h4>
+        <div class="code-label">Учебный пример — получить список координат всех соседей</div>
+        <pre><code><span class="kw">function</span> <span class="fn">getNeighbors</span>(row, col, maxRows, maxCols) {
+  <span class="kw">let</span> neighbors <span class="op">=</span> [];
+
+  <span class="kw">for</span> (<span class="kw">let</span> dr <span class="op">=</span> <span class="op">-</span><span class="num">1</span>; dr <span class="op">&lt;=</span> <span class="num">1</span>; dr<span class="op">++</span>) {      <span class="cm">// смещение по строкам: -1, 0, +1</span>
+    <span class="kw">for</span> (<span class="kw">let</span> dc <span class="op">=</span> <span class="op">-</span><span class="num">1</span>; dc <span class="op">&lt;=</span> <span class="num">1</span>; dc<span class="op">++</span>) {    <span class="cm">// смещение по столбцам: -1, 0, +1</span>
+
+      <span class="cm">// Пропустить саму клетку (нулевое смещение)</span>
+      <span class="kw">if</span> (dr <span class="op">===</span> <span class="num">0</span> <span class="op">&amp;&amp;</span> dc <span class="op">===</span> <span class="num">0</span>) <span class="kw">continue</span>;
+
+      <span class="kw">let</span> nr <span class="op">=</span> row <span class="op">+</span> dr;  <span class="cm">// строка соседа</span>
+      <span class="kw">let</span> nc <span class="op">=</span> col <span class="op">+</span> dc;  <span class="cm">// столбец соседа</span>
+
+      <span class="cm">// Проверить, что сосед не вышел за границы поля</span>
+      <span class="kw">if</span> (nr <span class="op">&gt;=</span> <span class="num">0</span> <span class="op">&amp;&amp;</span> nr <span class="op">&lt;</span> maxRows <span class="op">&amp;&amp;</span> nc <span class="op">&gt;=</span> <span class="num">0</span> <span class="op">&amp;&amp;</span> nc <span class="op">&lt;</span> maxCols) {
+        neighbors.<span class="fn">push</span>({ r: nr, c: nc });
+      }
+    }
+  }
+  <span class="kw">return</span> neighbors;
+}
+
+<span class="cm">// Пример: соседи клетки (0,0) в поле 10×10</span>
+<span class="cm">// Вернёт только 3 клетки (угол поля!): (0,1), (1,0), (1,1)</span>
+<span class="cm">// Клетки с отрицательными индексами отброшены условием</span></code></pre>
+      </div>
+
+      <div class="block block-task">
+        <div class="block-title">✏️ Задание — напиши сам</div>
+        <p>Напиши функцию <code>calculateNumbers(board)</code>:</p>
+        <ol>
+          <li>Пройди по ВСЕМ клеткам двойным циклом (строки и столбцы)</li>
+          <li>Если клетка — мина (<code>board[r][c].mine === true</code>) — пропусти её (<code>continue</code>)</li>
+          <li>Для каждой НЕ-мины: посчитай количество мин среди соседей</li>
+          <li>Используй подход из примера <code>getNeighbors</code>: вложенный цикл dr/dc + проверка границ</li>
+          <li>Запиши результат: <code>board[r][c].neighborMines = (количество мин среди соседей)</code></li>
+          <li>Вызови функцию: <code>calculateNumbers(board);</code></li>
+          <li>Проверь в консоли: выведи несколько клеток, соседних с минами — у них должно быть <code>neighborMines &gt; 0</code></li>
+        </ol>
+        <p style="margin-top:0.75rem; font-size:0.88rem; color:var(--text-muted);">
+          💡 Подсказка: заведи переменную <code>let count = 0;</code> перед внутренним циклом. 
+          Внутри цикла: если сосед существует И является миной — <code>count++</code>.
+          После цикла: <code>board[r][c].neighborMines = count;</code>
+        </p>
+      </div>
+
+      <div class="block block-exp">
+        <div class="block-title">🔬 Эксперимент</div>
+        <p>После <code>calculateNumbers(board)</code> временно измени <code>renderBoard()</code>:
+        показывай не <code>'?'</code>, а реальные данные: если клетка мина — <code>'💣'</code>, иначе — значение <code>neighborMines</code> (0 — пробел, иначе цифра).
+        Перезагрузи страницу несколько раз. Ты видишь, как меняются числа при разной расстановке мин?
+        <br>Это и есть готовая логика сапёра — теперь осталось только скрыть информацию до клика!</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== УРОК 7 ===== -->
+  <div class="lesson" id="lesson-7">
+    <div class="lesson-header" onclick="this.parentElement.classList.toggle('open')">
+      <span class="lesson-num">УРОК 07</span>
+      <div class="lesson-title-wrap">
+        <div class="lesson-title">Обработка кликов — Открытие клетки</div>
+        <div class="lesson-subtitle">addEventListener, data-атрибуты, dataset</div>
+      </div>
+      <span class="lesson-arrow">▼</span>
+    </div>
+    <div class="lesson-body">
+
+      <div class="block block-goal">
+        <div class="block-title">🎯 Цель урока</div>
+        <p>Добавить обработчики кликов к каждой клетке. По клику — определить, какая клетка нажата (через data-атрибуты), и вызвать функцию <code>revealCell(row, col)</code>.</p>
+      </div>
+
+      <div class="block block-teaches">
+        <div class="block-title">💡 Чему учит этот этап (скажи на защите)</div>
+        <p><strong>Событийная модель (Event-driven programming)</strong> — основа всего фронтенда.
+        Браузер ждёт действий пользователя (клики, нажатия клавиш, движение мыши) и вызывает функции-обработчики.
+        Кнопка «купить» на Wildberries, поле ввода поиска в Google, перетаскивание файлов — 
+        всё работает через <code>addEventListener</code>. Именно это отличает живую страницу от статичного документа.</p>
+      </div>
+
+      <h3 style="margin:1.5rem 0 0.75rem; font-family:var(--font-head); font-size:1rem;">📚 Теория</h3>
+
+      <div class="theory-block">
+        <h4>addEventListener — подписка на событие</h4>
+        <div class="code-label">Учебный пример — кнопка меняет текст</div>
+        <pre><code><span class="kw">let</span> btn <span class="op">=</span> document.<span class="fn">getElementById</span>(<span class="str">'my-button'</span>);
+<span class="kw">let</span> text <span class="op">=</span> document.<span class="fn">getElementById</span>(<span class="str">'my-text'</span>);
+
+<span class="cm">// При клике на кнопку — выполнить функцию</span>
+btn.<span class="fn">addEventListener</span>(<span class="str">'click'</span>, <span class="kw">function</span>() {
+  text.textContent <span class="op">=</span> <span class="str">'Кнопка нажата!'</span>;
+  text.style.color <span class="op">=</span> <span class="str">'green'</span>;
+});
+
+<span class="cm">// Можно использовать стрелочную функцию:</span>
+btn.<span class="fn">addEventListener</span>(<span class="str">'click'</span>, () <span class="op">=&gt;</span> {
+  console.<span class="fn">log</span>(<span class="str">'Клик!'</span>);
+});</code></pre>
+      </div>
+
+      <div class="theory-block" style="margin-top:1rem;">
+        <h4>data-атрибуты — хранить данные прямо в элементе</h4>
+        <p style="font-size:0.9rem; margin-bottom:0.75rem;">
+          Когда у нас 100 клеток и каждая должна знать свои координаты — мы записываем их прямо в HTML-атрибут.
+          Атрибуты вида <code>data-что-угодно</code> доступны через <code>element.dataset</code>.
+        </p>
+        <div class="code-label">Учебный пример — клетка знает свои координаты</div>
+        <pre><code><span class="cm">// При создании клетки — записать координаты:</span>
+cell.<span class="fn">setAttribute</span>(<span class="str">'data-row'</span>, r);
+cell.<span class="fn">setAttribute</span>(<span class="str">'data-col'</span>, c);
+
+<span class="cm">// В обработчике клика — прочитать координаты:</span>
+cell.<span class="fn">addEventListener</span>(<span class="str">'click'</span>, <span class="kw">function</span>() {
+  <span class="cm">// dataset.row вернёт СТРОКУ, нужно преобразовать в число!</span>
+  <span class="kw">let</span> row <span class="op">=</span> <span class="fn">Number</span>(<span class="kw">this</span>.dataset.row);
+  <span class="kw">let</span> col <span class="op">=</span> <span class="fn">Number</span>(<span class="kw">this</span>.dataset.col);
+  console.<span class="fn">log</span>(<span class="str">'Кликнули на клетку:'</span>, row, col);
+});
+
+<span class="cm">// Результат при клике на клетку (3, 7):</span>
+<span class="cm">// Кликнули на клетку: 3 7</span></code></pre>
+      </div>
+
+      <div class="block block-task">
+        <div class="block-title">✏️ Задание — напиши сам</div>
+        <ol>
+          <li>В функции <code>renderBoard()</code>, при создании каждого <code>div</code> клетки, добавь два атрибута: <code>data-row</code> и <code>data-col</code> с текущими значениями <code>r</code> и <code>c</code>.</li>
+          <li>Добавь <code>addEventListener('click', ...)</code> к каждой клетке. Обработчик должен:
+            <ul style="margin-top:0.4rem;">
+              <li>Прочитать <code>row</code> и <code>col</code> из <code>dataset</code> (не забудь <code>Number()</code>!)</li>
+              <li>Вызвать функцию <code>revealCell(row, col)</code></li>
+            </ul>
+          </li>
+          <li>Напиши базовую версию функции <code>revealCell(row, col)</code>:
+            <ul style="margin-top:0.4rem;">
+              <li>Получи клетку: <code>let cell = board[row][col];</code></li>
+              <li>Установи <code>cell.revealed = true;</code></li>
+              <li>Найди HTML-элемент клетки (подсказка: можно использовать <code>document.querySelector('[data-row="' + row + '"][data-col="' + col + '"]')</code>)</li>
+              <li>Добавь класс <code>'revealed'</code></li>
+              <li>Если мина — покажи <code>'💣'</code>, иначе — число <code>neighborMines</code> (или пробел если 0)</li>
+            </ul>
+          </li>
+          <li>Проверь: кликай по клеткам — они должны открываться, показывая числа или бомбу.</li>
+        </ol>
+      </div>
+
+      <div class="block block-exp">
+        <div class="block-title">🔬 Эксперимент</div>
+        <p>Открой DevTools → вкладку Elements. Кликни на любую клетку. Найди этот элемент в HTML.
+        Видишь атрибуты <code>data-row</code> и <code>data-col</code>? А класс <code>revealed</code>?
+        <br>Теперь в консоли введи: <code>document.querySelectorAll('.revealed').length</code> — это покажет, сколько клеток ты открыл.
+        <br><strong>Вывод:</strong> DevTools — твой главный инструмент отладки. Используй его постоянно.</p>
+      </div>
+
+      <div class="block block-error">
+        <div class="block-title">⚠️ Частая ошибка</div>
+        <p><code>this.dataset.row</code> возвращает <strong>строку</strong> <code>"3"</code>, а не число <code>3</code>.
+        Если использовать строку как индекс массива — JavaScript иногда справится, но это ненадёжно и опасно.
+        <strong>Всегда оборачивай в <code>Number()</code></strong>: <code>let row = Number(this.dataset.row);</code></p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== УРОК 8 ===== -->
+  <div class="lesson" id="lesson-8">
+    <div class="lesson-header" onclick="this.parentElement.classList.toggle('open')">
+      <span class="lesson-num">УРОК 08</span>
+      <div class="lesson-title-wrap">
+        <div class="lesson-title">Рекурсия — Открытие пустых клеток (Flood Fill)</div>
+        <div class="lesson-subtitle">Base case, функция вызывает саму себя, алгоритм заливки</div>
+      </div>
+      <span class="lesson-arrow">▼</span>
+    </div>
+    <div class="lesson-body">
+
+      <div class="block block-goal">
+        <div class="block-title">🎯 Цель урока</div>
+        <p>Доработать <code>revealCell(row, col)</code> так, чтобы при клике на пустую клетку (без мин рядом) автоматически открывались все соседние — и их соседи — до тех пор, пока не встретятся клетки с числами. Это алгоритм Flood Fill.</p>
+      </div>
+
+      <div class="block block-teaches">
+        <div class="block-title">💡 Чему учит этот этап (скажи на защите)</div>
+        <p>Рекурсия — одна из <strong>фундаментальных концепций Computer Science</strong>.
+        Файловая система — это рекурсия (папки содержат папки, которые содержат папки...).
+        HTML — это рекурсия (теги содержат теги).
+        Алгоритм заливки в Paint — это рекурсия (закрасить соседний пиксель, потом его соседей...).
+        Навигатор находит путь рекурсивно.
+        Любая сортировка (quicksort, mergesort) — рекурсия.
+        <strong>Flood Fill — это классический учебный пример рекурсии</strong>, который одновременно делает игру удобной.</p>
+      </div>
+
+      <h3 style="margin:1.5rem 0 0.75rem; font-family:var(--font-head); font-size:1rem;">📚 Теория</h3>
+
+      <div class="analogy">
+        Рекурсия — как матрёшка. Открываешь большую — внутри такая же, но меньше.
+        Открываешь её — внутри ещё меньше. И так до самой маленькой, которую уже не открыть.
+        «Нельзя открыть» — это и есть base case (условие остановки).
+      </div>
+
+      <div class="theory-block">
+        <h4>Базовый пример рекурсии</h4>
+        <div class="code-label">Учебный пример — обратный отсчёт</div>
+        <pre><code><span class="kw">function</span> <span class="fn">countdown</span>(n) {
+  <span class="cm">// Base case — условие остановки (ВСЕГДА нужно!)</span>
+  <span class="kw">if</span> (n <span class="op">&lt;=</span> <span class="num">0</span>) {
+    console.<span class="fn">log</span>(<span class="str">'🚀 Пуск!'</span>);
+    <span class="kw">return</span>;  <span class="cm">// выходим из функции — рекурсия останавливается</span>
+  }
+
+  console.<span class="fn">log</span>(n);         <span class="cm">// выполняем работу</span>
+  <span class="fn">countdown</span>(n <span class="op">-</span> <span class="num">1</span>);    <span class="cm">// ← рекурсивный вызов с уменьшенным n</span>
+}
+
+<span class="fn">countdown</span>(<span class="num">5</span>);
+<span class="cm">// 5</span>
+<span class="cm">// 4</span>
+<span class="cm">// 3</span>
+<span class="cm">// 2</span>
+<span class="cm">// 1</span>
+<span class="cm">// 🚀 Пуск!</span></code></pre>
+      </div>
+
+      <div class="theory-block" style="margin-top:1rem;">
+        <h4>Flood Fill — визуальная схема</h4>
+        <p style="font-size:0.9rem; margin-bottom:0.75rem;">
+          Представь, что мы кликнули на клетку (2,3) — она пустая (0 мин рядом). Вот как работает Flood Fill:
+        </p>
+        <pre style="font-size:0.78rem; line-height:1.6;"><code><span class="cm">revealCell(2,3) — пустая, открываем</span>
+  <span class="cm">└→ revealCell(1,2) — пустая, открываем</span>
+       <span class="cm">└→ revealCell(0,1) — рядом 2 мины, показываем "2", СТОП</span>
+       <span class="cm">└→ revealCell(0,2) — рядом 1 мина, показываем "1", СТОП</span>
+  <span class="cm">└→ revealCell(1,3) — рядом 1 мина, показываем "1", СТОП</span>
+  <span class="cm">└→ revealCell(2,2) — уже открыта, СТОП (base case!)</span>
+  <span class="cm">└→ revealCell(3,3) — пустая, открываем</span>
+       <span class="cm">└→ ... и так далее</span></code></pre>
+        <p style="font-size:0.88rem; margin-top:0.5rem; color:var(--text-muted);">
+          Ключевые условия остановки: 1) клетка уже открыта, 2) клетка с флажком, 3) клетка — мина, 4) клетка — цифра (neighborMines > 0).
+        </p>
+      </div>
+
+      <div class="block block-task">
+        <div class="block-title">✏️ Задание — напиши сам</div>
+        <p>Полностью перепиши функцию <code>revealCell(row, col)</code> по следующему алгоритму:</p>
+        <ol>
+          <li><strong>Проверки (base cases) — сразу в начале:</strong>
+            <ul style="margin-top:0.35rem;">
+              <li>Если <code>row</code> или <code>col</code> вышли за границы — <code>return</code></li>
+              <li>Если клетка уже открыта (<code>revealed === true</code>) — <code>return</code></li>
+              <li>Если клетка с флажком (<code>flagged === true</code>) — <code>return</code></li>
+            </ul>
+          </li>
+          <li><strong>Открыть клетку:</strong> <code>board[row][col].revealed = true;</code></li>
+          <li><strong>Обновить HTML-элемент:</strong> найди div с этими координатами, добавь класс <code>'revealed'</code></li>
+          <li><strong>Если мина:</strong> показать <code>'💣'</code>, добавить класс <code>'mine'</code>, вызвать <code>gameOver()</code> — <code>return</code></li>
+          <li><strong>Если число (neighborMines > 0):</strong> показать число, <code>return</code> (NOT рекурсия!)</li>
+          <li><strong>Если пусто (neighborMines === 0):</strong> вызвать <code>revealCell</code> для всех 8 соседей (двойной цикл dr/dc, как в уроке 6)</li>
+        </ol>
+        <p style="margin-top:0.75rem; font-size:0.88rem; color:var(--text-muted);">
+          Напиши также заглушку <code>function gameOver() { alert('💥 Поражение!'); }</code> — доделаем в уроке 10.
+        </p>
+      </div>
+
+      <div class="block block-exp">
+        <div class="block-title">🔬 Эксперимент</div>
+        <p>Закомментируй условие <code>if (cell.revealed) return;</code> — то есть убери один из base cases.
+        Кликни на любую клетку. Что произойдёт? (Подсказка: посмотри на вкладку Console — скорее всего увидишь ошибку про «Maximum call stack size exceeded».)
+        <br><strong>Вернись назад и верни условие!</strong> Это наглядно показывает, зачем нужен base case.</p>
+      </div>
+
+      <div class="block block-error">
+        <div class="block-title">⚠️ Частая ошибка</div>
+        <p>Если рекурсия «зависает» (страница не реагирует / ошибка Maximum call stack) — значит один из base cases не работает.
+        Самая частая причина: открытая клетка не помечается как <code>revealed = true</code> ДО рекурсивных вызовов.
+        В результате функция вызывает сама себя бесконечно.
+        <strong>Помечай <code>revealed = true</code> как можно раньше — до любых рекурсивных вызовов!</strong></p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== УРОК 9 ===== -->
+  <div class="lesson" id="lesson-9">
+    <div class="lesson-header" onclick="this.parentElement.classList.toggle('open')">
+      <span class="lesson-num">УРОК 09</span>
+      <div class="lesson-title-wrap">
+        <div class="lesson-title">Правый клик — Флажки</div>
+        <div class="lesson-subtitle">contextmenu, preventDefault(), счётчик мин</div>
+      </div>
+      <span class="lesson-arrow">▼</span>
+    </div>
+    <div class="lesson-body">
+
+      <div class="block block-goal">
+        <div class="block-title">🎯 Цель урока</div>
+        <p>По правому клику на закрытую клетку ставить/убирать флажок 🚩. Вести счётчик оставшихся мин (MINES − количество флажков).</p>
+      </div>
+
+      <div class="block block-teaches">
+        <div class="block-title">💡 Чему учит этот этап (скажи на защите)</div>
+        <p><code>preventDefault()</code> — пример того, как JavaScript перехватывает и <strong>переопределяет поведение браузера</strong>.
+        Кастомное контекстное меню (как в Figma, VS Code), drag-and-drop файлов, перехват горячих клавиш —
+        всё это делается через <code>preventDefault()</code>. Без него браузер показал бы своё стандартное меню.</p>
+      </div>
+
+      <h3 style="margin:1.5rem 0 0.75rem; font-family:var(--font-head); font-size:1rem;">📚 Теория</h3>
+
+      <div class="theory-block">
+        <h4>Событие contextmenu и preventDefault</h4>
+        <div class="code-label">Учебный пример — перехватить правый клик</div>
+        <pre><code><span class="kw">let</span> box <span class="op">=</span> document.<span class="fn">getElementById</span>(<span class="str">'my-box'</span>);
+
+box.<span class="fn">addEventListener</span>(<span class="str">'contextmenu'</span>, <span class="kw">function</span>(event) {
+  event.<span class="fn">preventDefault</span>();  <span class="cm">// отменить стандартное меню браузера</span>
+  console.<span class="fn">log</span>(<span class="str">'Правый клик на box!'</span>);
+
+  <span class="cm">// Здесь можно показать своё кастомное меню</span>
+});</code></pre>
+      </div>
+
+      <div class="theory-block" style="margin-top:1rem;">
+        <h4>Переключение состояния (toggle)</h4>
+        <div class="code-label">Учебный пример — переключатель вкл/выкл</div>
+        <pre><code><span class="kw">let</span> isOn <span class="op">=</span> <span class="kw">false</span>;  <span class="cm">// начальное состояние</span>
+
+<span class="kw">function</span> <span class="fn">toggle</span>() {
+  isOn <span class="op">=</span> <span class="op">!</span>isOn;   <span class="cm">// ! — инверсия: false → true, true → false</span>
+  console.<span class="fn">log</span>(<span class="str">'Состояние:'</span>, isOn <span class="op">?</span> <span class="str">'ВКЛ'</span> : <span class="str">'ВЫКЛ'</span>);
+}
+
+<span class="fn">toggle</span>();  <span class="cm">// ВКЛ</span>
+<span class="fn">toggle</span>();  <span class="cm">// ВЫКЛ</span>
+<span class="fn">toggle</span>();  <span class="cm">// ВКЛ</span>
+
+<span class="cm">// В CSS можно использовать classList.toggle:</span>
+element.classList.<span class="fn">toggle</span>(<span class="str">'active'</span>);  <span class="cm">// добавит или уберёт класс</span></code></pre>
+      </div>
+
+      <div class="block block-task">
+        <div class="block-title">✏️ Задание — напиши сам</div>
+        <ol>
+          <li>В <code>renderBoard()</code> — к каждой клетке добавь обработчик <code>'contextmenu'</code>:
+            <ul style="margin-top:0.35rem;">
+              <li>Вызови <code>event.preventDefault()</code></li>
+              <li>Если клетка уже открыта — ничего не делать (return)</li>
+              <li>Переключи <code>board[row][col].flagged</code> (используй <code>!</code> для инверсии)</li>
+              <li>Если теперь <code>flagged === true</code> — добавь класс <code>'flagged'</code> и текст <code>'🚩'</code></li>
+              <li>Если <code>flagged === false</code> — убери класс <code>'flagged'</code> и очисти текст</li>
+            </ul>
+          </li>
+          <li>Добавь переменную <code>let flagsCount = 0;</code> в начало файла</li>
+          <li>При установке флага: <code>flagsCount++</code>, при снятии: <code>flagsCount--</code></li>
+          <li>Обнови элемент счётчика мин: <code>document.getElementById('mine-count').textContent = MINES - flagsCount;</code></li>
+          <li>В CSS добавь стиль для класса <code>.cell.flagged</code> (например, другой фон)</li>
+          <li>Проверь: правый клик ставит флажок, счётчик убывает; повторный правый клик снимает флажок.</li>
+        </ol>
+      </div>
+
+      <div class="block block-exp">
+        <div class="block-title">🔬 Эксперимент</div>
+        <p>Убери строку <code>event.preventDefault();</code>. Правый клик на клетку — что происходит? 
+        (Появляется стандартное контекстное меню браузера вместе с твоим флажком.)
+        <br>Верни <code>preventDefault()</code>. Теперь попробуй зажать правую кнопку мыши на обычном тексте на странице — стандартное меню там всё ещё работает. Почему? Потому что <code>preventDefault</code> работает только там, где ты его добавил.</p>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== УРОК 10 ===== -->
+  <div class="lesson" id="lesson-10">
+    <div class="lesson-header" onclick="this.parentElement.classList.toggle('open')">
+      <span class="lesson-num">УРОК 10</span>
+      <div class="lesson-title-wrap">
+        <div class="lesson-title">Победа, поражение, таймер — Завершение игры</div>
+        <div class="lesson-subtitle">setInterval, clearInterval, управление состоянием</div>
+      </div>
+      <span class="lesson-arrow">▼</span>
+    </div>
+    <div class="lesson-body">
+
+      <div class="block block-goal">
+        <div class="block-title">🎯 Цель урока</div>
+        <p>Добавить таймер (запускается при первом клике), обработать поражение (клик на мину) и победу (все безопасные клетки открыты), заблокировать поле после конца игры, сделать кнопку «Новая игра».</p>
+      </div>
+
+      <div class="block block-teaches">
+        <div class="block-title">💡 Чему учит этот этап (скажи на защите)</div>
+        <p>Любое приложение имеет <strong>жизненный цикл</strong>: инициализация → работа → завершение.
+        Управление состоянием игры (<code>gameStarted</code>, <code>gameOver</code>) — это паттерн, который используется повсюду:
+        форма (пустая → заполняется → отправлена),
+        загрузка данных (loading → success/error),
+        видеоплеер (stopped → playing → paused).
+        <code>setInterval</code> используется для анимаций, автосохранения, уведомлений, слайдшоу.</p>
+      </div>
+
+      <h3 style="margin:1.5rem 0 0.75rem; font-family:var(--font-head); font-size:1rem;">📚 Теория</h3>
+
+      <div class="theory-block">
+        <h4>setInterval / clearInterval — повторяющиеся действия</h4>
+        <div class="code-label">Учебный пример — простой таймер</div>
+        <pre><code><span class="kw">let</span> seconds <span class="op">=</span> <span class="num">0</span>;
+<span class="kw">let</span> timerId <span class="op">=</span> <span class="kw">null</span>;   <span class="cm">// null — таймер ещё не запущен</span>
+
+<span class="kw">function</span> <span class="fn">startTimer</span>() {
+  <span class="cm">// Запускаем: каждые 1000 мс (1 секунда) вызывается функция</span>
+  timerId <span class="op">=</span> <span class="fn">setInterval</span>(<span class="kw">function</span>() {
+    seconds<span class="op">++</span>;
+    document.<span class="fn">getElementById</span>(<span class="str">'timer'</span>).textContent <span class="op">=</span> seconds;
+  }, <span class="num">1000</span>);
+}
+
+<span class="kw">function</span> <span class="fn">stopTimer</span>() {
+  <span class="fn">clearInterval</span>(timerId);  <span class="cm">// останавливаем по сохранённому id</span>
+  timerId <span class="op">=</span> <span class="kw">null</span>;
+}
+
+<span class="kw">function</span> <span class="fn">resetTimer</span>() {
+  <span class="fn">stopTimer</span>();    <span class="cm">// сначала останавливаем (если был запущен)</span>
+  seconds <span class="op">=</span> <span class="num">0</span>;   <span class="cm">// обнуляем</span>
+  document.<span class="fn">getElementById</span>(<span class="str">'timer'</span>).textContent <span class="op">=</span> <span class="num">0</span>;
+}</code></pre>
+      </div>
+
+      <div class="theory-block" style="margin-top:1rem;">
+        <h4>Управление состоянием игры</h4>
+        <div class="code-label">Учебный пример — флаг состояния блокирует действия</div>
+        <pre><code><span class="kw">let</span> isGameOver <span class="op">=</span> <span class="kw">false</span>;
+<span class="kw">let</span> isFirstClick <span class="op">=</span> <span class="kw">true</span>;
+
+<span class="kw">function</span> <span class="fn">handleClick</span>(row, col) {
+  <span class="cm">// Блокируем клики после конца игры</span>
+  <span class="kw">if</span> (isGameOver) <span class="kw">return</span>;
+
+  <span class="cm">// Запускаем таймер при первом клике</span>
+  <span class="kw">if</span> (isFirstClick) {
+    <span class="fn">startTimer</span>();
+    isFirstClick <span class="op">=</span> <span class="kw">false</span>;
+  }
+
+  <span class="cm">// ... основная логика клика</span>
+}</code></pre>
+      </div>
+
+      <div class="block block-task">
+        <div class="block-title">✏️ Задание — напиши сам</div>
+        <p><strong>1. Таймер:</strong></p>
+        <ul>
+          <li>Объяви переменные: <code>let timerId = null;</code>, <code>let seconds = 0;</code>, <code>let isFirstClick = true;</code></li>
+          <li>Напиши функции <code>startTimer()</code> и <code>stopTimer()</code></li>
+          <li>В начале <code>revealCell</code>: если <code>isFirstClick</code> — запусти таймер, установи <code>isFirstClick = false</code></li>
+        </ul>
+        <p style="margin-top:0.75rem;"><strong>2. Поражение:</strong></p>
+        <ul>
+          <li>Объяви <code>let isGameOver = false;</code></li>
+          <li>В начале <code>revealCell</code>: <code>if (isGameOver) return;</code></li>
+          <li>Напиши функцию <code>gameOver()</code>: установи <code>isGameOver = true</code>, останови таймер, открой все мины (пройди по массиву, найди мины, измени их отображение), добавь на страницу сообщение «💥 Поражение!»</li>
+        </ul>
+        <p style="margin-top:0.75rem;"><strong>3. Победа:</strong></p>
+        <ul>
+          <li>Напиши функцию <code>checkWin()</code>: пройди по всем клеткам; если найдёшь клетку, у которой <code>mine === false</code> И <code>revealed === false</code> — значит ещё не победили (return false); если таких нет — победа!</li>
+          <li>Вызывай <code>checkWin()</code> после каждого открытия клетки</li>
+          <li>При победе: останови таймер, добавь сообщение «🏆 Победа! Время: X секунд»</li>
+        </ul>
+        <p style="margin-top:0.75rem;"><strong>4. Кнопка «Новая игра»:</strong></p>
+        <ul>
+          <li>Найди кнопку через <code>getElementById</code></li>
+          <li>Добавь обработчик <code>'click'</code>: сбрось все переменные состояния (<code>isGameOver = false</code>, <code>isFirstClick = true</code>, <code>flagsCount = 0</code>), сбрось таймер, пересоздай доску (<code>board = createBoard()</code>), расставь мины, посчитай числа, перерисуй поле</li>
+        </ul>
+      </div>
+
+      <div class="block block-exp">
+        <div class="block-title">🔬 Эксперимент</div>
+        <p>Измени интервал таймера с <code>1000</code> на <code>100</code>. Что происходит? Теперь на <code>10000</code> — время идёт очень медленно.
+        <br>Попробуй убрать <code>clearInterval</code> из <code>gameOver()</code>. Что случается с таймером после поражения?
+        Нажми «Новая игра» — запустится ли второй таймер параллельно первому? Как это починить?
+        <br><strong>Урок:</strong> всегда вызывай <code>clearInterval</code> перед запуском нового интервала!</p>
+      </div>
+
+      <div class="block block-answer">
+        <div class="block-title">📝 Подсказка педагогу — порядок вызовов в начале скрипта</div>
+        <p>В конце <code>script.js</code> должен быть такой порядок инициализации:</p>
+        <pre style="margin-top:0.5rem;"><code><span class="cm">// 1. Создать пустую доску</span>
+<span class="kw">let</span> board <span class="op">=</span> <span class="fn">createBoard</span>();
+<span class="cm">// 2. Расставить мины</span>
+<span class="fn">placeMines</span>(board, MINES);
+<span class="cm">// 3. Посчитать числа</span>
+<span class="fn">calculateNumbers</span>(board);
+<span class="cm">// 4. Нарисовать поле</span>
+<span class="fn">renderBoard</span>();
+<span class="cm">// 5. Подключить кнопку</span>
+document.<span class="fn">getElementById</span>(<span class="str">'new-game'</span>).<span class="fn">addEventListener</span>(<span class="str">'click'</span>, <span class="fn">initGame</span>);</code></pre>
+      </div>
+
+    </div>
+  </div>
+
+</section>
+
+<!-- ====== ЧЕК-ЛИСТ СБОРКИ ====== -->
+<section class="section" id="checklist">
+  <h2 class="section-title">✅ Чек-лист сборки проекта</h2>
+  <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:1.25rem;">
+    Используй этот список, чтобы убедиться, что всё реализовано перед защитой.
+  </p>
+  <div class="checklist">
+    <div class="check-item">
+      <div class="check-num">1</div>
+      <div>
+        <div class="check-text">Три файла созданы</div>
+        <div class="check-sub">index.html, style.css, script.js в одной папке</div>
+      </div>
+    </div>
+    <div class="check-item">
+      <div class="check-num">2</div>
+      <div>
+        <div class="check-text">Тёмная тема, поле видно</div>
+        <div class="check-sub">При открытии index.html виден заголовок, кнопка, сетка клеток</div>
+      </div>
+    </div>
+    <div class="check-item">
+      <div class="check-num">3</div>
+      <div>
+        <div class="check-text">Константы вынесены</div>
+        <div class="check-sub">ROWS, COLS, MINES в начале script.js — меняй одним числом</div>
+      </div>
+    </div>
+    <div class="check-item">
+      <div class="check-num">4</div>
+      <div>
+        <div class="check-text">createBoard() работает</div>
+        <div class="check-sub">board[0][0] → объект с 4 полями: mine, revealed, flagged, neighborMines</div>
+      </div>
+    </div>
+    <div class="check-item">
+      <div class="check-num">5</div>
+      <div>
+        <div class="check-text">Мины расставлены правильно</div>
+        <div class="check-sub">Ровно MINES мин, без повторений, проверяется подсчётом в консоли</div>
+      </div>
+    </div>
+    <div class="check-item">
+      <div class="check-num">6</div>
+      <div>
+        <div class="check-text">Числа посчитаны</div>
+        <div class="check-sub">neighborMines у каждой не-мины отражает реальное количество мин рядом</div>
+      </div>
+    </div>
+    <div class="check-item">
+      <div class="check-num">7</div>
+      <div>
+        <div class="check-text">Клик открывает клетку</div>
+        <div class="check-sub">Левый клик → показывает число или мину, меняет стиль клетки</div>
+      </div>
+    </div>
+    <div class="check-item">
+      <div class="check-num">8</div>
+      <div>
+        <div class="check-text">Flood Fill работает</div>
+        <div class="check-sub">Клик на пустую клетку открывает всю связную пустую область</div>
+      </div>
+    </div>
+    <div class="check-item">
+      <div class="check-num">9</div>
+      <div>
+        <div class="check-text">Флажки работают</div>
+        <div class="check-sub">Правый клик ставит 🚩 / убирает, счётчик мин обновляется</div>
+      </div>
+    </div>
+    <div class="check-item">
+      <div class="check-num">10</div>
+      <div>
+        <div class="check-text">Победа / поражение / таймер</div>
+        <div class="check-sub">Таймер запускается при первом клике, оба финала работают, «Новая игра» сбрасывает всё</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ====== ЧАСТЫЕ ОШИБКИ ====== -->
+<section class="section" id="errors">
+  <h2 class="section-title">⚠️ Частые ошибки и как их исправить</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Симптом</th>
+          <th>Причина</th>
+          <th>Решение</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>Cannot read properties of null</code></td>
+          <td><code>getElementById</code> не нашёл элемент</td>
+          <td>Убедись, что id в HTML и в JS совпадают. Перенеси <code>&lt;script&gt;</code> в конец <code>&lt;body&gt;</code></td>
+        </tr>
+        <tr>
+          <td>Клетки не кликаются / функция не вызывается</td>
+          <td>addEventListener добавлен после того, как элементы уже созданы, или перепутано имя функции</td>
+          <td>Добавляй обработчик внутри <code>renderBoard()</code> при создании каждого элемента. Проверь имя функции в обработчике</td>
+        </tr>
+        <tr>
+          <td>Все клетки получают одинаковые координаты (последние)</td>
+          <td>Замыкание в цикле: <code>var</code> вместо <code>let</code></td>
+          <td>Используй <code>let r</code> и <code>let c</code> в циклах — они создают новую переменную для каждой итерации</td>
+        </tr>
+        <tr>
+          <td>Мин оказывается не 15, а больше или меньше</td>
+          <td>Ошибка в условии while или в подсчёте <code>placed++</code></td>
+          <td>Проверь: увеличиваешь ли <code>placed</code> только когда успешно поставил мину (а не при каждой итерации)</td>
+        </tr>
+        <tr>
+          <td><code>Maximum call stack size exceeded</code></td>
+          <td>Бесконечная рекурсия — нет base case или он не работает</td>
+          <td>Убедись, что <code>cell.revealed = true</code> ставится ДО рекурсивных вызовов <code>revealCell</code></td>
+        </tr>
+        <tr>
+          <td>Числа на клетках неправильные (все 0 или завышены)</td>
+          <td><code>calculateNumbers</code> вызван до <code>placeMines</code></td>
+          <td>Строго соблюдай порядок: createBoard → placeMines → calculateNumbers → renderBoard</td>
+        </tr>
+        <tr>
+          <td>Таймер не останавливается / запускается несколько раз</td>
+          <td>Нет <code>clearInterval</code> перед запуском нового интервала</td>
+          <td>Всегда вызывай <code>clearInterval(timerId)</code> в начале <code>startTimer()</code> и в функции сброса</td>
+        </tr>
+        <tr>
+          <td>Правый клик показывает и флажок, и контекстное меню браузера</td>
+          <td>Забыт <code>event.preventDefault()</code></td>
+          <td>Первая строка в обработчике <code>contextmenu</code>: <code>event.preventDefault();</code></td>
+        </tr>
+        <tr>
+          <td><code>dataset.row</code> даёт <code>NaN</code> при использовании как индекс</td>
+          <td><code>dataset</code> возвращает строку, а не число</td>
+          <td>Оборачивай в <code>Number()</code>: <code>let row = Number(this.dataset.row);</code></td>
+        </tr>
+        <tr>
+          <td>Поле не обновляется при «Новая игра»</td>
+          <td>Забыли вызвать <code>renderBoard()</code> или не обнулили переменные состояния</td>
+          <td>В функции инициализации: обнули ВСЕ переменные (isGameOver, isFirstClick, flagsCount), пересоздай board, вызови весь пайплайн заново</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ====== БЛОК ЗАЩИТЫ ====== -->
+<section class="section" id="defense">
+  <h2 class="section-title">🎤 Что говорить на защите проекта</h2>
+  <p style="font-size:0.9rem;color:var(--text-muted);margin-bottom:1.5rem;">
+    Выучи эти ответы — они показывают не только что ты сделал, но и что ты понял зачем.
+  </p>
+
+  <div class="defense-list">
+    <div class="defense-q">
+      <strong>❓ Вопрос 1: Какую проблему решает проект?</strong>
+      <p>«Это <strong>обучающий проект</strong>: Сапёр выбран не случайно — каждый элемент игры является учебным примером концепции JavaScript. Поле — двумерный массив. Клики — обработка событий. Открытие области — рекурсия. Таймер — интервалы. Вместо того чтобы учить концепции абстрактно, я учился на реальной задаче: сделать работающую игру».</p>
+    </div>
+    <div class="defense-q">
+      <strong>❓ Вопрос 2: Кого и чему учит этот проект?</strong>
+      <p>«Подростков 13–16 лет, знающих основы (переменные, if/else). За 10 уроков — от создания HTML-каркаса до написания рекурсивного алгоритма Flood Fill. Каждый урок: теория на учебном примере → задание написать код для игры самому → эксперимент 'сломай и почини'. Не читать готовое — писать своё».</p>
+    </div>
+    <div class="defense-q">
+      <strong>❓ Вопрос 3: Что было самым сложным технически?</strong>
+      <p>«Рекурсия в уроке 8 — алгоритм Flood Fill. Функция <code>revealCell</code> вызывает сама себя для открытия соседних пустых клеток. Самое сложное — понять условия остановки (base cases): клетка уже открыта, клетка с флажком, клетка с числом. Если пропустить хотя бы одно — бесконечная рекурсия и ошибка Maximum call stack. Это заставило глубоко понять, как работает стек вызовов».</p>
+    </div>
+    <div class="defense-q">
+      <strong>❓ Вопрос 4: Какие конкретные навыки ты получил?</strong>
+      <p>«<strong>Технические:</strong> двумерные массивы и объекты в JS, DOM-манипуляции (createElement, appendChild), обработка событий (click, contextmenu), рекурсия, setInterval/clearInterval, управление состоянием приложения. <strong>Процессные:</strong> как разбивать большую задачу на маленькие шаги, как отлаживать через console.log и DevTools, как читать сообщения об ошибках».</p>
+    </div>
+    <div class="defense-q">
+      <strong>❓ Вопрос 5: Где в реальной жизни применяются эти концепции?</strong>
+      <p>«<strong>Двумерные массивы:</strong> Excel, карты в играх, пиксели изображения, таблицы в базах данных. <strong>DOM-манипуляции:</strong> вся веб-разработка — любой сайт. <strong>Рекурсия:</strong> файловые системы (папки в папках), HTML-парсеры, алгоритмы обхода деревьев, сортировка. <strong>Обработка событий:</strong> кнопки на сайтах, drag-and-drop, горячие клавиши. <strong>setInterval:</strong> анимации, автосохранение, живые уведомления».</p>
+    </div>
+  </div>
+</section>
+
+<!-- ====== ИТОГОВАЯ ТАБЛИЦА ====== -->
+<section class="section">
+  <h2 class="section-title">🗺️ Итоговая таблица: Элемент → Концепция → Реальный мир</h2>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Элемент игры</th>
+          <th>Что написал в JS</th>
+          <th>Концепция</th>
+          <th>Где встречается в реальном мире</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Поле 10×10</td>
+          <td><code>createBoard()</code></td>
+          <td>Двумерный массив + вложенный цикл</td>
+          <td>Excel, карты игр (Minecraft, Civilization), пиксели изображений, таблицы в БД</td>
+        </tr>
+        <tr>
+          <td>Информация о клетке</td>
+          <td><code>{ mine, revealed, flagged, neighborMines }</code></td>
+          <td>Объект — набор свойств</td>
+          <td>Товар в интернет-магазине, пользователь, запись в базе данных</td>
+        </tr>
+        <tr>
+          <td>Настройки сложности</td>
+          <td><code>const ROWS, COLS, MINES</code></td>
+          <td>Именованные константы, единственный источник правды</td>
+          <td>Конфиг-файлы приложений, env-переменные, настройки сервера</td>
+        </tr>
+        <tr>
+          <td>Сетка клеток на экране</td>
+          <td><code>renderBoard()</code></td>
+          <td>DOM-манипуляции, CSS Grid</td>
+          <td>Любой сайт: каталог, лента, таблица, список задач</td>
+        </tr>
+        <tr>
+          <td>Расстановка мин</td>
+          <td><code>placeMines()</code></td>
+          <td>Math.random(), цикл while, проверка на повторы</td>
+          <td>Генератор паролей, перемешивание плейлиста, рандомные враги в игре</td>
+        </tr>
+        <tr>
+          <td>Цифры на клетках</td>
+          <td><code>calculateNumbers()</code></td>
+          <td>Обход соседей в сетке (dr/dc + проверка границ)</td>
+          <td>Фильтр размытия в Photoshop, анализ изображений, алгоритм Game of Life</td>
+        </tr>
+        <tr>
+          <td>Клик открывает клетку</td>
+          <td><code>addEventListener('click')</code> + <code>dataset</code></td>
+          <td>Событийная модель, data-атрибуты</td>
+          <td>Кнопки, формы, карточки товаров на любом сайте</td>
+        </tr>
+        <tr>
+          <td>Открытие пустой области</td>
+          <td><code>revealCell()</code> — рекурсия</td>
+          <td>Рекурсия + base case, алгоритм Flood Fill</td>
+          <td>Заливка в Paint, файловые системы, HTML-парсеры, поиск пути</td>
+        </tr>
+        <tr>
+          <td>Флажок (правый клик)</td>
+          <td><code>addEventListener('contextmenu')</code> + <code>preventDefault()</code></td>
+          <td>Перехват событий браузера</td>
+          <td>Кастомные контекстные меню (VS Code, Figma), drag-and-drop</td>
+        </tr>
+        <tr>
+          <td>Таймер</td>
+          <td><code>setInterval / clearInterval</code></td>
+          <td>Асинхронные повторяющиеся действия</td>
+          <td>Анимации, автосохранение, live-уведомления, слайдшоу</td>
+        </tr>
+        <tr>
+          <td>Победа / поражение</td>
+          <td><code>isGameOver</code>, <code>checkWin()</code></td>
+          <td>Управление состоянием приложения</td>
+          <td>Жизненный цикл любого приложения: loading, success, error</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ====== FOOTER ====== -->
+<footer style="border-top:1px solid var(--border); padding-top:2rem; margin-top:2rem; text-align:center; color:var(--text-muted); font-size:0.82rem; font-family:var(--font-code);">
+  <p>// Сапёр на JavaScript — образовательный курс</p>
+  <p style="margin-top:0.4rem;">// Кванториум — проект «Первая игра на JS» · Vanilla JS · No frameworks</p>
+  <p style="margin-top:0.4rem; color:var(--accent);">// Написан ученик — значит понял. Не написан — значит ещё нет.</p>
+</footer>
+
+</div><!-- /wrapper -->
+
+<!-- ====== АККОРДЕОН JS ====== -->
+<script>
+// Открыть первый урок по умолчанию
+document.addEventListener('DOMContentLoaded', function() {
+  var first = document.getElementById('lesson-1');
+  if (first) first.classList.add('open');
+});
+</script>
+
+</body>
+</html>
